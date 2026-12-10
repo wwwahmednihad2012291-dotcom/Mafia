@@ -2,1463 +2,757 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#0a192f" />
-  <title>لعبة المافيا والمهام</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/jpeg" href="icon.jpg" />
-  <link rel="apple-touch-icon" href="icon.jpg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/jpeg" href="./icon.jpg" />
+  <link rel="apple-touch-icon" href="./icon.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>لعبة المافيا - النسخة الكاملة</title>
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1120;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --night: #4338ca;
+      --day: #d97706;
+      --vote: #be123c;
+      --ok: #16a34a;
+      --warn: #ca8a04;
+      --bad: #dc2626;
+    }
+
     * {
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
     }
-    html, body {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-      margin: 0;
-    }
+
     body {
-      min-height: 100vh;
-      background-color: #16324f;
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      color: #f8fafc;
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .header-top {
       display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 14px;
-      position: relative;
-      transition: background-color 0.35s ease;
-    }
-    body.has-bg-image::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 10, 20, 0.45);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .card {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 470px;
-      min-width: 0;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-      overflow: hidden;
-    }
-    .top-bar {
-      display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      gap: 12px;
     }
-    .mini-btn {
-      width: auto;
-      margin-top: 0;
-      padding: 6px 12px;
-      font-size: 13px;
-      border-radius: 999px;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .music-status {
-      font-size: 12px;
-      color: #94a3b8;
-      text-align: center;
-      margin-bottom: 8px;
-    }
-    h1, h2, h3 {
-      margin-top: 0;
-      text-align: center;
-      word-wrap: break-word;
-    }
-    p {
-      line-height: 1.65;
-      color: #cbd5e1;
-      margin: 8px 0;
-      word-wrap: break-word;
-    }
-    .sub-pill {
-      display: inline-block;
-      background: #1e293b;
-      color: #38bdf8;
-      border: 1px solid #334155;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    .center {
-      text-align: center;
-    }
-    .grid-counts {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin: 10px 0 14px;
-      width: 100%;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin: 8px 0 12px;
-      width: 100%;
-    }
-    button {
-      width: 100%;
-      max-width: 100%;
-      border: none;
+
+    .brand img {
+      width: 48px;
+      height: 48px;
       border-radius: 12px;
-      padding: 13px 14px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      background: #38bdf8;
-      color: #091322;
-      margin-top: 10px;
-      transition: transform 0.08s ease, opacity 0.15s ease;
-      word-wrap: break-word;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--card-2);
     }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .audio-bar {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #e2e8f0;
+      flex: 1 1 220px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+
+    button {
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
     button:active {
       transform: scale(0.98);
     }
+
     button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
+
     button.secondary {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
+      background: #334155;
     }
+
+    button.secondary:hover {
+      background: #475569;
+    }
+
     button.danger {
-      background: #ef4444;
-      color: #ffffff;
+      background: var(--bad);
     }
-    button.success {
-      background: #22c55e;
-      color: #052e16;
+
+    button.night-btn {
+      background: var(--night);
     }
-    button.selected {
-      background: #22c55e;
-      color: #052e16;
-      border: 2px solid #bbf7d0;
+
+    button.day-btn {
+      background: var(--day);
     }
-    .count-btn, .opt-btn {
-      margin-top: 0;
-      padding: 10px 8px;
-      font-size: 13px;
-      display: flex;
+
+    button.vote-btn {
+      background: var(--vote);
+    }
+
+    button.active-phase {
+      outline: 2px solid #fff;
+    }
+
+    .vol-wrap {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-    }
-    .color-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      flex-shrink: 0;
-    }
-    .input-group {
-      margin-bottom: 12px;
-      width: 100%;
-    }
-    .input-group label {
-      display: block;
-      font-size: 14px;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-    input[type="text"], select {
-      width: 100%;
-      max-width: 100%;
-      padding: 11px 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
       border-radius: 10px;
-      border: 1px solid #334155;
-      background: #0b1120;
-      color: #f8fafc;
-      font-size: 15px;
+      font-size: 13px;
     }
-    input[type="range"] {
-      width: 100%;
-      accent-color: #38bdf8;
+
+    .vol-wrap input {
+      width: 90px;
+      cursor: pointer;
     }
-    .toggle-row {
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .row-form {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0b1120;
-      border: 1px solid #263349;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"], input[type="number"], select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      width: 100%;
+    }
+
+    .row-form input[type="text"] {
+      flex: 1;
+    }
+
+    .players-list {
+      display: grid;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .player-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
-      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    .toggle-row span {
+
+    .player-card.dead {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
       font-weight: 700;
-      font-size: 14px;
+      margin-inline-start: 6px;
+      background: #334155;
+      color: #f8fafc;
     }
-    .toggle-btn {
-      width: auto;
-      margin-top: 0;
-      padding: 6px 14px;
-      font-size: 13px;
-      border-radius: 8px;
-    }
-    .box {
-      background: rgba(11, 17, 32, 0.88);
-      border: 1px solid #263349;
+
+    .badge.mafia { background: #7f1d1d; color: #fecaca; }
+    .badge.doctor { background: #14532d; color: #bbf7d0; }
+    .badge.detective { background: #1e3a8a; color: #bfdbfe; }
+    .badge.citizen { background: #334155; color: #e2e8f0; }
+    .badge.dead { background: #450a0a; color: #fca5a5; }
+
+    .phase-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
-      margin: 12px 0;
-      width: 100%;
-      overflow-wrap: break-word;
+      margin-bottom: 12px;
     }
-    .alert-box {
-      background: rgba(23, 37, 84, 0.9);
-      border: 1px solid #3b82f6;
-      border-radius: 12px;
-      padding: 12px;
-      margin: 10px 0;
-      color: #dbeafe;
-      overflow-wrap: break-word;
-    }
-    .warn-box {
-      background: rgba(69, 10, 10, 0.92);
-      border: 1px solid #ef4444;
-      border-radius: 12px;
-      padding: 12px;
-      margin: 10px 0;
-      color: #fecaca;
-      overflow-wrap: break-word;
-    }
-    .timer {
-      font-size: 36px;
+
+    .timer-box {
+      font-size: 26px;
       font-weight: 800;
-      text-align: center;
-      color: #facc15;
-      margin: 8px 0 12px;
-      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      background: #111827;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
     }
-    .role-title {
-      font-size: 24px;
-      font-weight: 800;
-      text-align: center;
-      margin: 6px 0;
-      color: #38bdf8;
+
+    .log-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 13px;
+      display: grid;
+      gap: 6px;
     }
-    .hidden {
-      display: none !important;
+
+    .log-item {
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .log-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .mini-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-actions button {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .role-preview {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="top-bar">
-      <button type="button" id="quickMusicBtn" class="mini-btn">🎵 الموسيقى: <span id="quickMusicLabel">80%</span></button>
-      <button type="button" id="openSettingsBtn" class="mini-btn">⚙️ الإعدادات</button>
-    </div>
-    <div class="music-status" id="musicModeStatus">موسيقى المرحلة: الصباح والنهار</div>
-
-    <!-- شاشة الإعدادات -->
-    <div id="settingsScreen" class="hidden">
-      <div class="center"><span class="sub-pill">الإعدادات العامة</span></div>
-      <h2>إعدادات الموسيقى والأصوات والألوان</h2>
-
-      <div class="box">
-        <h3>الموسيقى الخاصة وأصوات الضغط</h3>
-        <div class="input-group">
-          <label for="musicSlider">مستوى موسيقى المراحل (ليل / صباح / تصويت): <strong id="musicValueText">80%</strong></label>
-          <input type="range" id="musicSlider" min="0" max="100" step="5" value="80" />
+  <div class="app">
+    <header class="panel">
+      <div class="header-top">
+        <div class="brand">
+          <img src="./icon.jpg" alt="أيقونة لعبة المافيا" onerror="this.style.display='none'" />
+          <div>
+            <h1>لعبة المافيا</h1>
+            <p class="subtitle">إدارة الجولات والأدوار والتصويت مع أصوات المراحل تلقائياً</p>
+          </div>
         </div>
-        <button type="button" id="musicMuteBtn" class="secondary">إيقاف / تشغيل الموسيقى</button>
-
-        <div class="toggle-row" style="margin-top: 12px;">
-          <span>أصوات الضغط (النقر على الأزرار)</span>
-          <button type="button" id="clickSoundToggle" class="toggle-btn success">شغال</button>
+        <div class="mini-actions">
+          <button class="secondary" onclick="resetMatch()">لعبة جديدة</button>
+          <button class="danger" onclick="stopAllAudio()">إيقاف الصوت</button>
         </div>
       </div>
 
-      <div class="box">
-        <h3>ألوان وخلفيات المراحل</h3>
-        <div class="toggle-row">
-          <span>استخدام صور الخلفية (إذا مرفوعة)</span>
-          <button type="button" id="bgEnabledToggle" class="toggle-btn success">مفعّل</button>
+      <div class="audio-bar">
+        <button id="audio-night" class="night-btn" onclick="switchPhase('night')">صوت الليل</button>
+        <button id="audio-day" class="day-btn" onclick="switchPhase('day')">صوت النهار</button>
+        <button id="audio-vote" class="vote-btn" onclick="switchPhase('vote')">صوت التصويت</button>
+        <button id="muteBtn" class="secondary" onclick="toggleMute()">كتم الصوت</button>
+
+        <div class="vol-wrap">
+          <label for="volumeInput">الصوت:</label>
+          <input id="volumeInput" type="range" min="0" max="1" step="0.05" value="0.75" oninput="setVolume(this.value)" />
         </div>
 
-        <div class="input-group">
-          <label>لون الليل (اختيار بين لونين واضحين)</label>
-          <div class="grid-2" id="nightColorChoices"></div>
-        </div>
-
-        <div class="input-group">
-          <label>لون النهار والصباح (اختيار بين لونين واضحين)</label>
-          <div class="grid-2" id="dayColorChoices"></div>
-        </div>
-
-        <div class="input-group">
-          <label>لون التصويت (اختيار بين لونين واضحين)</label>
-          <div class="grid-2" id="voteColorChoices"></div>
-        </div>
+        <div id="audioStatus" class="status-pill">جاهز — اضغط أي مرحلة لتشغيل الصوت والبدء</div>
       </div>
+    </header>
 
-      <button type="button" id="closeSettingsBtn" class="success">حفظ والعودة</button>
-    </div>
+    <div class="grid-2">
+      <section class="panel">
+        <h2 style="margin: 0 0 10px; font-size: 18px;">اللاعبون والأدوار</h2>
 
-    <!-- 1. اختيار عدد اللاعبين والأدوار والوقت -->
-    <div id="countScreen">
-      <div class="center"><span class="sub-pill">إعدادات الجولة</span></div>
-      <h1>لعبة المافيا</h1>
-      <p class="center">اختر عدد اللاعبين (من 4 إلى 12 لاعباً)، الأدوار، ومدة وقت النقاش.</p>
+        <form class="row-form" onsubmit="addPlayer(event)">
+          <input id="playerNameInput" type="text" placeholder="اكتب اسم اللاعب..." maxlength="24" required />
+          <button type="submit">إضافة</button>
+        </form>
 
-      <div class="grid-counts" id="countButtons"></div>
-
-      <div class="input-group">
-        <label>عدد أعضاء المافيا (من 1 إلى 3)</label>
-        <div class="grid-counts" id="mafiaCountButtons" style="margin-bottom: 6px;">
-          <button type="button" class="count-btn" data-mafia="1">1 مافيا</button>
-          <button type="button" class="count-btn selected" data-mafia="2">2 مافيا</button>
-          <button type="button" class="count-btn" data-mafia="3">3 مافيا</button>
+        <div class="mini-actions" style="margin-bottom: 12px;">
+          <button onclick="assignRoles()">توزيع الأدوار عشوائياً</button>
+          <button class="secondary" id="toggleRolesBtn" onclick="toggleRevealRoles()">إظهار/إخفاء الأدوار</button>
         </div>
-      </div>
 
-      <div class="box">
-        <h3>الأدوار في الجولة</h3>
-        <div class="toggle-row">
-          <span>الشرطي (التحقيق)</span>
-          <button type="button" id="toggleDetective" class="toggle-btn success">مفعّل</button>
+        <div id="roleSecretBox" class="role-preview" style="display: none;"></div>
+
+        <div id="playersList" class="players-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2 style="margin: 0 0 10px; font-size: 18px;">إدارة المرحلة والتصويت</h2>
+
+        <div class="phase-banner">
+          <div>
+            <div style="font-size: 12px; color: var(--muted);">المرحلة الحالية — اليوم <span id="dayCount">1</span></div>
+            <div id="phaseTitle" style="font-size: 20px; font-weight: 800;">بانتظار البدء</div>
+          </div>
+          <div class="timer-box" id="timerDisplay">01:30</div>
         </div>
-        <div class="toggle-row">
-          <span>الدكتور (العلاج)</span>
-          <button type="button" id="toggleDoctor" class="toggle-btn success">مفعّل</button>
+
+        <div class="mini-actions" style="margin-bottom: 12px;">
+          <button class="night-btn" onclick="switchPhase('night', 90)">بدء الليل (90ث)</button>
+          <button class="day-btn" onclick="switchPhase('day', 120)">بدء النهار (120ث)</button>
+          <button class="vote-btn" onclick="switchPhase('vote', 60)">بدء التصويت (60ث)</button>
+          <button class="secondary" id="timerToggleBtn" onclick="toggleTimer()">تشغيل/إيقاف المؤقت</button>
         </div>
-        <div class="toggle-row">
-          <span>الجندي (مقاومة الرصاص)</span>
-          <button type="button" id="toggleSoldier" class="toggle-btn success">مفعّل</button>
+
+        <div class="row-form">
+          <select id="voteTargetSelect"></select>
+          <button class="vote-btn" onclick="castVote()">إقصاء المصوّت عليه</button>
         </div>
-        <div class="toggle-row">
-          <span>الجاسوس (الانضمام للمافيا)</span>
-          <button type="button" id="toggleSpy" class="toggle-btn success">مفعّل</button>
-        </div>
-      </div>
 
-      <div class="input-group">
-        <label for="timerSelect">مدة وقت النقاش قبل التصويت (الافتراضي 5 دقائق)</label>
-        <select id="timerSelect">
-          <option value="3">3 دقائق</option>
-          <option value="4">4 دقائق</option>
-          <option value="5" selected>5 دقائق (افتراضي)</option>
-          <option value="6">6 دقائق</option>
-          <option value="7">7 دقائق</option>
-        </select>
-      </div>
+        <div id="winBanner" class="role-preview" style="display: none; margin-bottom: 12px; font-weight: 700;"></div>
 
-      <div id="setupWarningBox" class="warn-box hidden"></div>
-
-      <button type="button" id="toNamesBtn">التالي: إدخال أسماء اللاعبين</button>
-    </div>
-
-    <!-- 2. إدخال أسماء اللاعبين بالترتيب -->
-    <div id="namesScreen" class="hidden">
-      <div class="center"><span class="sub-pill">قائمة اللاعبين بالترتيب</span></div>
-      <h2>اكتب أسماء اللاعبين</h2>
-      <p class="center">سيكون هذا هو ترتيب الأدوار والليل والتصويت.</p>
-      <div id="namesInputs"></div>
-      <button type="button" id="startGameBtn" class="success">دخول اللعبة وتوزيع الأدوار</button>
-      <button type="button" id="backToCountBtn" class="secondary">رجوع لإعدادات الجولة</button>
-    </div>
-
-    <!-- 3. مرحلة معرفة الوظائف بالترتيب -->
-    <div id="revealRolesScreen" class="hidden">
-      <div class="center"><span class="sub-pill" id="roleStepBadge">معرفة الوظيفة</span></div>
-      <h2 id="rolePlayerName"></h2>
-      <p class="center" id="rolePassText"></p>
-      <button type="button" id="showRoleBtn">كشف</button>
-
-      <div id="roleDetailsBox" class="box hidden">
-        <div class="role-title" id="roleNameDisplay"></div>
-        <p id="roleDescDisplay"></p>
-        <div id="roleExtraInfo"></div>
-      </div>
-
-      <button type="button" id="nextAfterRoleBtn" class="secondary hidden">التالي</button>
-    </div>
-
-    <!-- 4. مرحلة الليل واستعمال القدرات بالترتيب -->
-    <div id="nightScreen" class="hidden">
-      <div class="center"><span class="sub-pill" id="nightBadge">الليل</span></div>
-      <h2 id="nightPlayerName"></h2>
-      <p class="center" id="nightPassText"></p>
-      <button type="button" id="useAbilityBtn">استعمال القدرة</button>
-
-      <div id="nightActionBox" class="box hidden"></div>
-
-      <div id="citizenWaitBox" class="box hidden">
-        <p class="center">أنت <strong>مواطن</strong> ولا تملك قدرة ليلية.</p>
-        <div class="timer" id="citizenCountdown">3</div>
-      </div>
-
-      <button type="button" id="nextNightPlayerBtn" class="secondary hidden">التالي</button>
-    </div>
-
-    <!-- 5. شاشة الصباح وتقارير الليل -->
-    <div id="morningScreen" class="hidden">
-      <div class="center"><span class="sub-pill" id="morningBadge">الصباح</span></div>
-      <h2>تقرير الصباح</h2>
-      <div id="morningReports"></div>
-      <button type="button" id="toDiscussionBtn">بدء وقت النقاش</button>
-    </div>
-
-    <!-- 6. شاشة النقاش والتصويت -->
-    <div id="discussionScreen" class="hidden">
-      <div class="center"><span class="sub-pill" id="dayBadge">النهار والنقاش</span></div>
-      <h2>وقت النقاش</h2>
-      <div class="timer" id="discussionTimer">05:00</div>
-      <button type="button" id="openVotingNowBtn" class="secondary">الانتقال إلى التصويت الآن</button>
-
-      <div id="votingSection" class="box hidden">
-        <h3>التصويت السري (بالترتيب)</h3>
-        <p class="center" id="voterPrompt"></p>
-        <button type="button" id="revealVoteOptionsBtn">إظهار خيارات التصويت</button>
-        <div id="voteChoices" class="hidden"></div>
-      </div>
-    </div>
-
-    <!-- 7. شاشة نتيجة التصويت ونهاية اليوم -->
-    <div id="voteResultScreen" class="hidden">
-      <div class="center"><span class="sub-pill">نتيجة التصويت</span></div>
-      <h2>ملخص التصويت</h2>
-      <div id="voteResultBox" class="box"></div>
-      <div id="soldierEndDayBox"></div>
-      <div id="gameOverBox"></div>
-      <button type="button" id="nextNightBtn" class="success">بدء الليلة التالية</button>
-      <button type="button" id="fullRestartBtn" class="danger hidden">لعبة جديدة من البداية</button>
+        <h3 style="margin: 8px 0 6px; font-size: 15px;">سجل الأحداث</h3>
+        <div id="logBox" class="log-box"></div>
+      </section>
     </div>
   </div>
 
   <script>
-    // --- نظام الموسيقى الخاصة لكل مرحلة + التحكم بالصوت والضغط ---
-    // تأكد من رفع الملفات بنفس الأسماء في المجلد الرئيسي للمستودع:
-    // night.mp3  -> موسيقى الليل (تتكرر تلقائياً طوال الليل)
-    // day.mp3    -> موسيقى الصباح والنهار (تتكرر تلقائياً طوال الصباح والنقاش)
-    // vote.mp3   -> موسيقى التصويت (تتكرر تلقائياً طوال التصويت)
-    // click.mp3  -> صوت ضغط ناعم (اختياري؛ إذا ما رفعته لن يسبب خطأ)
-
-    let musicMuted = false;
-    let musicVolume = 0.8;
-    let clickSoundEnabled = true;
-    let currentMusicMode = "day"; // "night" | "day" | "vote"
-
-    const phaseTracks = {
-      night: new Audio("night.mp3"),
-      day: new Audio("day.mp3"),
-      vote: new Audio("vote.mp3")
+    const ROLE_META = {
+      mafia: { label: "مافيا", cls: "mafia" },
+      doctor: { label: "طبيب", cls: "doctor" },
+      detective: { label: "محقق", cls: "detective" },
+      citizen: { label: "مواطن", cls: "citizen" }
     };
 
-    Object.values(phaseTracks).forEach(track => {
-      track.loop = true;
-      track.preload = "auto";
-      track.volume = musicVolume;
-      track.muted = musicMuted;
-      track.addEventListener("error", () => {});
-    });
-
-    const clickTrack = new Audio("click.mp3");
-    clickTrack.preload = "auto";
-    clickTrack.addEventListener("error", () => {});
-
-    const modeArabicNames = {
-      night: "الليل",
-      day: "الصباح والنهار",
-      vote: "التصويت"
+    const PHASE_META = {
+      night: { label: "مرحلة الليل", file: "./night.mp3", defaultSec: 90, btnId: "audio-night" },
+      day: { label: "مرحلة النهار", file: "./day.mp3", defaultSec: 120, btnId: "audio-day" },
+      vote: { label: "مرحلة التصويت", file: "./vote.mp3", defaultSec: 60, btnId: "audio-vote" }
     };
 
-    function updateStatusLabel() {
-      const el = document.getElementById("musicModeStatus");
-      const label = modeArabicNames[currentMusicMode] || "الصباح والنهار";
-      if (musicMuted || musicVolume <= 0) {
-        el.textContent = `موسيقى المرحلة: ${label} (مطفأة)`;
-      } else {
-        el.textContent = `موسيقى المرحلة: ${label} (مستمرة)`;
-      }
-    }
+    const tracks = {
+      night: buildAudio("./night.mp3", "مرحلة الليل (night.mp3)"),
+      day: buildAudio("./day.mp3", "مرحلة النهار (day.mp3)"),
+      vote: buildAudio("./vote.mp3", "مرحلة التصويت (vote.mp3)")
+    };
 
-    function applyAudioSettings() {
-      const effectiveMuted = musicMuted || musicVolume <= 0;
-      Object.values(phaseTracks).forEach(track => {
-        track.volume = musicVolume;
-        track.muted = effectiveMuted;
-      });
-      clickTrack.volume = Math.max(0.2, Math.min(1, musicVolume || 0.8));
-      clickTrack.muted = !clickSoundEnabled;
-      updateStatusLabel();
-    }
-
-    function playPhaseMusic(mode) {
-      currentMusicMode = mode;
-      applyAudioSettings();
-
-      Object.entries(phaseTracks).forEach(([key, track]) => {
-        if (key !== mode) {
-          track.pause();
-          track.currentTime = 0;
-        }
-      });
-
-      const targetTrack = phaseTracks[mode];
-      if (!targetTrack || musicMuted || musicVolume <= 0) return;
-
-      if (targetTrack.paused) {
-        targetTrack.play().catch(() => {});
-      }
-    }
-
-    function playClickSound() {
-      if (!clickSoundEnabled) return;
-      try {
-        clickTrack.currentTime = 0;
-        clickTrack.play().catch(() => {});
-      } catch (e) {}
-    }
-
-    // عند أول لمسة/ضغطة على الصفحة، نحاول تشغيل موسيقى المرحلة الحالية إذا كانت متوقفة بسبب قيود المتصفح
-    document.addEventListener("pointerdown", () => {
-      const activeTrack = phaseTracks[currentMusicMode];
-      if (activeTrack && activeTrack.paused && !musicMuted && musicVolume > 0) {
-        activeTrack.play().catch(() => {});
-      }
-    }, { passive: true });
-
-    function updateMusicUI() {
-      const pct = musicMuted ? 0 : Math.round(musicVolume * 100);
-      document.getElementById("musicValueText").textContent = `${pct}%`;
-      document.getElementById("quickMusicLabel").textContent = musicMuted ? "مطفأة" : `${pct}%`;
-      document.getElementById("musicSlider").value = pct;
-      document.getElementById("musicMuteBtn").textContent = musicMuted ? "تشغيل الموسيقى" : "إيقاف الموسيقى";
-
-      const clickBtn = document.getElementById("clickSoundToggle");
-      clickBtn.textContent = clickSoundEnabled ? "شغال" : "مطفأ";
-      clickBtn.className = "toggle-btn " + (clickSoundEnabled ? "success" : "secondary");
-      applyAudioSettings();
-    }
-
-    // --- الألوان والخلفيات حسب المرحلة ---
-    const colorOptions = {
-      night: [
-        { id: 1, name: "أزرق ليلي غامق", hex: "#09162e" },
-        { id: 2, name: "بنفسجي ليلي", hex: "#231242" }
+    let state = {
+      players: [
+        { id: 1, name: "أحمد", role: null, alive: true },
+        { id: 2, name: "علي", role: null, alive: true },
+        { id: 3, name: "سارة", role: null, alive: true },
+        { id: 4, name: "نور", role: null, alive: true },
+        { id: 5, name: "مصطفى", role: null, alive: true },
+        { id: 6, name: "زينب", role: null, alive: true }
       ],
-      day: [
-        { id: 1, name: "أزرق نهاري واضح", hex: "#194878" },
-        { id: 2, name: "سماوي دافئ", hex: "#1f5f6b" }
-      ],
-      vote: [
-        { id: 1, name: "أحمر تصويت واضح", hex: "#7d1924" },
-        { id: 2, name: "برتقالي قرمزي", hex: "#853414" }
-      ]
-    };
-
-    const bgConfig = {
-      enabled: true,
-      night: 1,
+      nextId: 7,
+      phase: null,
       day: 1,
-      vote: 1
+      secondsLeft: 90,
+      timerRunning: false,
+      revealRoles: true,
+      muted: false,
+      volume: 0.75,
+      logs: ["تم تجهيز قائمة اللاعبين. وزّع الأدوار ثم اختر المرحلة."]
     };
 
-    let currentPhase = "day";
+    let timerInterval = null;
 
-    function getPhaseColor(phase) {
-      const list = colorOptions[phase] || colorOptions.day;
-      const chosen = list.find(item => item.id === bgConfig[phase]) || list[0];
-      return chosen.hex;
+    function buildAudio(src, label) {
+      const audio = new Audio(src);
+      audio.loop = true;
+      audio.preload = "auto";
+      audio.volume = state.volume;
+      audio.addEventListener("error", () => {
+        setAudioStatus(`مشكلة في تحميل ${label} — تأكد من رفع الملف بصيغة MP3 صحيحة.`);
+      });
+      return audio;
     }
 
-    function applyPhaseBackground(phase) {
-      currentPhase = phase;
-      const hexColor = getPhaseColor(phase);
-      document.body.style.backgroundColor = hexColor;
-      document.body.classList.remove("has-bg-image");
-      document.body.style.backgroundImage = "none";
-
-      if (!bgConfig.enabled) return;
-
-      const idx = bgConfig[phase] || 1;
-      const chosenFile = `bg-${phase}-${idx}.jpg`;
-
-      const img = new Image();
-      img.onload = () => {
-        if (currentPhase === phase && bgConfig.enabled) {
-          document.body.style.backgroundImage = `url('${chosenFile}')`;
-          document.body.classList.add("has-bg-image");
-        }
-      };
-      img.onerror = () => {
-        if (currentPhase === phase) {
-          document.body.style.backgroundImage = "none";
-          document.body.classList.remove("has-bg-image");
-        }
-      };
-      img.src = chosenFile;
+    function setAudioStatus(msg) {
+      document.getElementById("audioStatus").textContent = msg;
     }
 
-    function buildColorChoiceButtons(containerId, phase) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = "";
-      colorOptions[phase].forEach(opt => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const isSelected = bgConfig[phase] === opt.id;
-        btn.className = "opt-btn " + (isSelected ? "selected" : "secondary");
-        btn.innerHTML = `<span class="color-dot" style="background:${opt.hex}"></span><span>${opt.name}</span>`;
-        btn.onclick = () => {
-          playClickSound();
-          bgConfig[phase] = opt.id;
-          buildColorChoiceButtons(containerId, phase);
-          if (currentPhase === phase) {
-            applyPhaseBackground(phase);
-          }
-        };
-        container.appendChild(btn);
+    function setVolume(val) {
+      const v = Math.min(1, Math.max(0, Number(val)));
+      state.volume = v;
+      Object.values(tracks).forEach((t) => {
+        t.volume = v;
       });
     }
 
-    buildColorChoiceButtons("nightColorChoices", "night");
-    buildColorChoiceButtons("dayColorChoices", "day");
-    buildColorChoiceButtons("voteColorChoices", "vote");
-
-    // --- إعدادات الأدوار واللاعبين ---
-    let selectedCount = 6;
-    let selectedMafiaCount = 2;
-    let roleToggles = {
-      detective: true,
-      doctor: true,
-      soldier: true,
-      spy: true
-    };
-    let discussionMinutes = 5;
-    let players = [];
-    let dayNumber = 1;
-
-    let roleRevealIndex = 0;
-    let nightIndex = 0;
-    let voterIndex = 0;
-
-    let nightData = {
-      mafiaTargetId: null,
-      mafiaChosenById: null,
-      doctorTargetId: null,
-      spyTargetId: null
-    };
-
-    let votes = {};
-    let citizenInterval = null;
-    let discussionInterval = null;
-    let remainingDiscussionSeconds = 300;
-    let previousScreenKey = "count";
-
-    const screens = {
-      settings: document.getElementById("settingsScreen"),
-      count: document.getElementById("countScreen"),
-      names: document.getElementById("namesScreen"),
-      revealRoles: document.getElementById("revealRolesScreen"),
-      night: document.getElementById("nightScreen"),
-      morning: document.getElementById("morningScreen"),
-      discussion: document.getElementById("discussionScreen"),
-      voteResult: document.getElementById("voteResultScreen")
-    };
-
-    function showScreen(key) {
-      Object.values(screens).forEach(s => s.classList.add("hidden"));
-      screens[key].classList.remove("hidden");
+    function toggleMute() {
+      state.muted = !state.muted;
+      Object.values(tracks).forEach((t) => {
+        t.muted = state.muted;
+      });
+      document.getElementById("muteBtn").textContent = state.muted ? "إلغاء الكتم" : "كتم الصوت";
+      setAudioStatus(state.muted ? "تم كتم الصوت" : "تم إلغاء الكتم");
     }
 
-    document.getElementById("openSettingsBtn").onclick = () => {
-      playClickSound();
-      for (const key of Object.keys(screens)) {
-        if (key !== "settings" && !screens[key].classList.contains("hidden")) {
-          previousScreenKey = key;
-          break;
+    function stopAllAudio() {
+      Object.values(tracks).forEach((t) => {
+        t.pause();
+        t.currentTime = 0;
+      });
+      ["audio-night", "audio-day", "audio-vote"].forEach((id) => {
+        document.getElementById(id)?.classList.remove("active-phase");
+      });
+      setAudioStatus("تم إيقاف الصوت");
+    }
+
+    async function playPhaseAudio(phase) {
+      const meta = PHASE_META[phase];
+      const track = tracks[phase];
+      if (!meta || !track) return;
+
+      Object.entries(tracks).forEach(([k, audio]) => {
+        if (k !== phase) {
+          audio.pause();
+          audio.currentTime = 0;
         }
-      }
-      showScreen("settings");
-    };
+      });
 
-    document.getElementById("closeSettingsBtn").onclick = () => {
-      playClickSound();
-      applyPhaseBackground(currentPhase);
-      showScreen(previousScreenKey);
-    };
+      ["audio-night", "audio-day", "audio-vote"].forEach((id) => {
+        document.getElementById(id)?.classList.toggle("active-phase", id === meta.btnId);
+      });
 
-    document.getElementById("musicSlider").oninput = (e) => {
-      const val = parseInt(e.target.value, 10);
-      musicVolume = val / 100;
-      if (val > 0) musicMuted = false;
-      updateMusicUI();
-      playPhaseMusic(currentMusicMode);
-    };
-
-    document.getElementById("musicMuteBtn").onclick = () => {
-      musicMuted = !musicMuted;
-      if (!musicMuted && musicVolume === 0) musicVolume = 0.8;
-      updateMusicUI();
-      if (!musicMuted) {
-        playClickSound();
-        playPhaseMusic(currentMusicMode);
-      }
-    };
-
-    document.getElementById("quickMusicBtn").onclick = () => {
-      musicMuted = !musicMuted;
-      if (!musicMuted && musicVolume === 0) musicVolume = 0.8;
-      updateMusicUI();
-      if (!musicMuted) {
-        playClickSound();
-        playPhaseMusic(currentMusicMode);
-      }
-    };
-
-    document.getElementById("clickSoundToggle").onclick = () => {
-      clickSoundEnabled = !clickSoundEnabled;
-      updateMusicUI();
-      if (clickSoundEnabled) playClickSound();
-    };
-
-    document.getElementById("bgEnabledToggle").onclick = (e) => {
-      playClickSound();
-      bgConfig.enabled = !bgConfig.enabled;
-      e.target.textContent = bgConfig.enabled ? "مفعّل" : "مطفأ";
-      e.target.className = "toggle-btn " + (bgConfig.enabled ? "success" : "secondary");
-      applyPhaseBackground(currentPhase);
-    };
-
-    const countButtonsEl = document.getElementById("countButtons");
-    for (let n = 4; n <= 12; n++) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = `${n} لاعبين`;
-      btn.className = "count-btn" + (n === selectedCount ? " selected" : "");
-      btn.onclick = () => {
-        playClickSound();
-        selectedCount = n;
-        [...countButtonsEl.children].forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        validateSetup();
-      };
-      countButtonsEl.appendChild(btn);
-    }
-
-    document.querySelectorAll("#mafiaCountButtons button").forEach(btn => {
-      btn.onclick = () => {
-        playClickSound();
-        selectedMafiaCount = parseInt(btn.getAttribute("data-mafia"), 10);
-        document.querySelectorAll("#mafiaCountButtons button").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        validateSetup();
-      };
-    });
-
-    function setupRoleToggle(id, roleKey) {
-      const btn = document.getElementById(id);
-      btn.onclick = () => {
-        playClickSound();
-        roleToggles[roleKey] = !roleToggles[roleKey];
-        btn.textContent = roleToggles[roleKey] ? "مفعّل" : "مطفأ";
-        btn.className = "toggle-btn " + (roleToggles[roleKey] ? "success" : "secondary");
-        validateSetup();
-      };
-    }
-
-    setupRoleToggle("toggleDetective", "detective");
-    setupRoleToggle("toggleDoctor", "doctor");
-    setupRoleToggle("toggleSoldier", "soldier");
-    setupRoleToggle("toggleSpy", "spy");
-
-    document.getElementById("timerSelect").onchange = () => {
-      playClickSound();
-    };
-
-    function validateSetup() {
-      const warnEl = document.getElementById("setupWarningBox");
-      if (selectedMafiaCount >= selectedCount) {
-        warnEl.innerHTML = "عدد المافيا لازم يكون أقل من عدد اللاعبين حتى تبقى الجولة قابلة للعب.";
-        warnEl.classList.remove("hidden");
-        return false;
-      }
-      warnEl.classList.add("hidden");
-      return true;
-    }
-
-    document.getElementById("toNamesBtn").onclick = () => {
-      playClickSound();
-      if (!validateSetup()) return;
-      const val = parseInt(document.getElementById("timerSelect").value, 10);
-      discussionMinutes = (val >= 3 && val <= 7) ? val : 5;
-      buildNameInputs(selectedCount);
-      showScreen("names");
-    };
-
-    document.getElementById("backToCountBtn").onclick = () => {
-      playClickSound();
-      showScreen("count");
-    };
-
-    function buildNameInputs(count) {
-      const container = document.getElementById("namesInputs");
-      container.innerHTML = "";
-      for (let i = 0; i < count; i++) {
-        const div = document.createElement("div");
-        div.className = "input-group";
-        div.innerHTML = `
-          <label for="pName${i}">اللاعب ${i + 1}</label>
-          <input type="text" id="pName${i}" placeholder="اكتب اسم اللاعب ${i + 1}" />
-        `;
-        container.appendChild(div);
+      track.currentTime = 0;
+      try {
+        await track.play();
+        setAudioStatus(`يتم تشغيل: ${meta.label} (${meta.file.replace("./", "")})`);
+      } catch (err) {
+        setAudioStatus(`اضغط زر الصوت مرة أخرى لتشغيل ${meta.label}`);
       }
     }
 
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
+    function addLog(text) {
+      const time = new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" });
+      state.logs.unshift(`[${time}] ${text}`);
+      if (state.logs.length > 40) state.logs.pop();
+      renderLogs();
     }
 
-    function assignRoles(count) {
+    function addPlayer(e) {
+      e.preventDefault();
+      const input = document.getElementById("playerNameInput");
+      const name = input.value.trim();
+      if (!name) return;
+      state.players.push({ id: state.nextId++, name, role: null, alive: true });
+      input.value = "";
+      addLog(`انضم اللاعب "${name}" إلى اللعبة.`);
+      renderAll();
+    }
+
+    function removePlayer(id) {
+      const target = state.players.find((p) => p.id === id);
+      if (!target) return;
+      state.players = state.players.filter((p) => p.id !== id);
+      addLog(`تم حذف اللاعب "${target.name}".`);
+      renderAll();
+    }
+
+    function toggleAlive(id) {
+      const p = state.players.find((x) => x.id === id);
+      if (!p) return;
+      p.alive = !p.alive;
+      addLog(p.alive ? `عاد اللاعب "${p.name}" إلى اللعب.` : `خرج اللاعب "${p.name}" من اللعبة.`);
+      checkWinner();
+      renderAll();
+    }
+
+    function assignRoles() {
+      const count = state.players.length;
+      if (count < 3) {
+        addLog("أضف 3 لاعبين على الأقل لتوزيع الأدوار.");
+        return;
+      }
+
+      const mafiaCount = count >= 6 ? 2 : 1;
       const pool = [];
-      const mafiaToAdd = Math.min(selectedMafiaCount, count - 1);
-      for (let i = 0; i < mafiaToAdd; i++) pool.push("mafia");
+      for (let i = 0; i < mafiaCount; i++) pool.push("mafia");
+      if (count >= 4) pool.push("doctor");
+      if (count >= 5) pool.push("detective");
+      while (pool.length < count) pool.push("citizen");
 
-      if (roleToggles.detective && pool.length < count) pool.push("detective");
-      if (roleToggles.doctor && pool.length < count) pool.push("doctor");
-      if (roleToggles.soldier && pool.length < count) pool.push("soldier");
-      if (roleToggles.spy && pool.length < count) pool.push("spy");
-
-      while (pool.length < count) {
-        pool.push("citizen");
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
       }
 
-      return shuffle(pool);
-    }
-
-    function getRoleArabicName(role) {
-      const map = {
-        mafia: "المافيا",
-        detective: "الشرطي",
-        doctor: "الدكتور",
-        spy: "الجاسوس",
-        soldier: "الجندي",
-        citizen: "المواطن"
-      };
-      return map[role] || role;
-    }
-
-    function getRoleDescription(role) {
-      const map = {
-        mafia: "وظيفتك قتل لاعب كل ليلة بالتنسيق مع أعضاء المافيا. فقط أول مافيا حي يملك زر القتل، وإذا مات ينتقل حق القتل للمافيا التالي.",
-        detective: "وظيفتك كل ليلة التحقيق مع لاعب لمعرفة هل هو من أعضاء المافيا أم لا.",
-        doctor: "وظيفتك كل ليلة اختيار شخص لحمايته من قتل المافيا (ويمكنك اختيار أي لاعب حتى لو كان من المافيا).",
-        spy: "وظيفتك حزر أحد أعضاء المافيا لتنضم إليهم قبل موتك. إذا حققت الجندي فسيعرف هويتك في ليلته أو الليلة التالية. ولا يمكنك القتل إلا بعد موت كل أعضاء المافيا الأصليين.",
-        soldier: "إذا أطلقت عليك المافيا فلن تموت فوراً؛ ستقاوم في الصباح وتموت بنهاية اليوم التالي بعد التصويت. وإذا حققك الجاسوس فستُبلّغ به.",
-        citizen: "مواطن بدون قدرة ليلية؛ تنتظر 3 ثوانٍ في دورك بالليل ثم تضغط التالي."
-      };
-      return map[role] || "";
-    }
-
-    document.getElementById("startGameBtn").onclick = () => {
-      playClickSound();
-      const rolesPool = assignRoles(selectedCount);
-      players = [];
-      for (let i = 0; i < selectedCount; i++) {
-        const raw = document.getElementById(`pName${i}`).value.trim();
-        const name = raw || `اللاعب ${i + 1}`;
-        players.push({
-          id: i,
-          name,
-          role: rolesPool[i],
-          alive: true,
-          spyJoinedMafia: false,
-          soldierShotNight: null,
-          soldierDiedEndOfDay: false,
-          soldierKnownBySpy: false,
-          pendingSpyAlertToSoldier: null
-        });
-      }
-
-      dayNumber = 1;
-      roleRevealIndex = 0;
-      playPhaseMusic("day");
-      prepareRoleRevealTurn();
-      showScreen("revealRoles");
-    };
-
-    function prepareRoleRevealTurn() {
-      const p = players[roleRevealIndex];
-      document.getElementById("roleStepBadge").textContent = `معرفة الوظيفة (${roleRevealIndex + 1} من ${players.length})`;
-      document.getElementById("rolePlayerName").textContent = p.name;
-      document.getElementById("rolePassText").textContent = `مرّر الهاتف إلى (${p.name}) فقط، ثم اضغط كلمة كشف.`;
-      document.getElementById("roleDetailsBox").classList.add("hidden");
-      document.getElementById("nextAfterRoleBtn").classList.add("hidden");
-      document.getElementById("showRoleBtn").classList.remove("hidden");
-      document.getElementById("roleExtraInfo").innerHTML = "";
-    }
-
-    document.getElementById("showRoleBtn").onclick = () => {
-      playClickSound();
-      const p = players[roleRevealIndex];
-      document.getElementById("roleNameDisplay").textContent = getRoleArabicName(p.role);
-      document.getElementById("roleDescDisplay").textContent = getRoleDescription(p.role);
-
-      let extraHtml = "";
-      if (p.role === "mafia") {
-        const teammates = players.filter(m => m.role === "mafia" && m.id !== p.id);
-        if (teammates.length > 0) {
-          extraHtml = `<div class="alert-box"><strong>أعضاء المافيا معك:</strong> ${teammates.map(t => t.name).join("، ")}</div>`;
-        } else {
-          extraHtml = `<div class="alert-box"><strong>أنت المافيا الوحيد في هذه الجولة.</strong></div>`;
-        }
-      }
-
-      document.getElementById("roleExtraInfo").innerHTML = extraHtml;
-      document.getElementById("roleDetailsBox").classList.remove("hidden");
-      document.getElementById("showRoleBtn").classList.add("hidden");
-      document.getElementById("nextAfterRoleBtn").classList.remove("hidden");
-      document.getElementById("nextAfterRoleBtn").textContent =
-        roleRevealIndex < players.length - 1 ? "التالي (اللاعب التالي)" : "التالي (بدء الليل)";
-    };
-
-    document.getElementById("nextAfterRoleBtn").onclick = () => {
-      playClickSound();
-      roleRevealIndex++;
-      if (roleRevealIndex < players.length) {
-        prepareRoleRevealTurn();
-      } else {
-        startNight();
-      }
-    };
-
-    function getAliveMafia() {
-      return players.filter(p => p.alive && (p.role === "mafia" || (p.role === "spy" && p.spyJoinedMafia)));
-    }
-
-    function getActiveKillerMafia() {
-      const originalAlive = players.filter(p => p.alive && p.role === "mafia");
-      if (originalAlive.length > 0) return originalAlive[0];
-      const joinedSpy = players.find(p => p.alive && p.role === "spy" && p.spyJoinedMafia);
-      return joinedSpy || null;
-    }
-
-    function startNight() {
-      applyPhaseBackground("night");
-      playPhaseMusic("night");
-      nightData = {
-        mafiaTargetId: null,
-        mafiaChosenById: null,
-        doctorTargetId: null,
-        spyTargetId: null
-      };
-      nightIndex = 0;
-      showScreen("night");
-      prepareNightTurn();
-    }
-
-    function prepareNightTurn() {
-      clearInterval(citizenInterval);
-      const p = players[nightIndex];
-      document.getElementById("nightBadge").textContent = `الليلة ${dayNumber} • الدور ${nightIndex + 1} من ${players.length}`;
-      document.getElementById("nightPlayerName").textContent = p.name;
-      document.getElementById("nightActionBox").classList.add("hidden");
-      document.getElementById("citizenWaitBox").classList.add("hidden");
-      document.getElementById("nextNightPlayerBtn").classList.add("hidden");
-      document.getElementById("useAbilityBtn").classList.remove("hidden");
-
-      if (!p.alive) {
-        document.getElementById("nightPassText").textContent = `${p.name} خارج اللعبة (متوفى). اضغط التالي لتمرير الهاتف.`;
-        document.getElementById("useAbilityBtn").classList.add("hidden");
-        document.getElementById("nextNightPlayerBtn").classList.remove("hidden");
-        document.getElementById("nextNightPlayerBtn").textContent =
-          nightIndex < players.length - 1 ? "التالي" : "الانتقال إلى الصباح";
-        return;
-      }
-
-      document.getElementById("nightPassText").textContent = `مرّر الهاتف إلى (${p.name}) فقط، ثم اضغط استعمال القدرة.`;
-    }
-
-    document.getElementById("useAbilityBtn").onclick = () => {
-      playClickSound();
-      const p = players[nightIndex];
-      document.getElementById("useAbilityBtn").classList.add("hidden");
-      const actionBox = document.getElementById("nightActionBox");
-      actionBox.innerHTML = "";
-
-      if (p.role === "citizen") {
-        const waitBox = document.getElementById("citizenWaitBox");
-        const countEl = document.getElementById("citizenCountdown");
-        const nextBtn = document.getElementById("nextNightPlayerBtn");
-        let sec = 3;
-        countEl.textContent = sec;
-        waitBox.classList.remove("hidden");
-        nextBtn.classList.remove("hidden");
-        nextBtn.disabled = true;
-        nextBtn.textContent =
-          nightIndex < players.length - 1 ? "التالي (انتظر 3 ثوانٍ)" : "الانتقال إلى الصباح (انتظر 3 ثوانٍ)";
-
-        citizenInterval = setInterval(() => {
-          sec--;
-          countEl.textContent = Math.max(0, sec);
-          if (sec <= 0) {
-            clearInterval(citizenInterval);
-            nextBtn.disabled = false;
-            nextBtn.textContent =
-              nightIndex < players.length - 1 ? "التالي" : "الانتقال إلى الصباح";
-          }
-        }, 1000);
-        return;
-      }
-
-      if (p.role === "mafia" || (p.role === "spy" && p.spyJoinedMafia)) {
-        const mafiaTeam = getAliveMafia();
-        const activeKiller = getActiveKillerMafia();
-        const teammates = mafiaTeam.filter(m => m.id !== p.id);
-
-        let infoHtml = `<p><strong>أنت من فريق المافيا.</strong></p>`;
-        if (teammates.length > 0) {
-          infoHtml += `<div class="alert-box"><strong>أعضاء المافيا معك:</strong> ${teammates.map(t => t.name).join("، ")}</div>`;
-        }
-        if (nightData.mafiaTargetId !== null) {
-          const chosenTarget = players.find(pl => pl.id === nightData.mafiaTargetId);
-          const chooser = players.find(pl => pl.id === nightData.mafiaChosenById);
-          infoHtml += `<div class="alert-box"><strong>اختيار المافيا للقتل هذه الليلة:</strong> ${chosenTarget ? chosenTarget.name : ""} ${chooser ? `(اختاره ${chooser.name})` : ""}</div>`;
-        }
-
-        actionBox.innerHTML = infoHtml;
-        actionBox.classList.remove("hidden");
-
-        if (activeKiller && activeKiller.id === p.id) {
-          const title = document.createElement("p");
-          title.innerHTML = "<strong>أنت المسؤول عن تنفيذ القتل هذه الليلة — اختر ضحية:</strong>";
-          actionBox.appendChild(title);
-
-          players.filter(target => target.alive).forEach(target => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "danger" + (nightData.mafiaTargetId === target.id ? " selected" : "");
-            btn.textContent = `قتل ${target.name}`;
-            btn.onclick = () => {
-              playClickSound();
-              nightData.mafiaTargetId = target.id;
-              nightData.mafiaChosenById = p.id;
-              [...actionBox.querySelectorAll("button")].forEach(b => b.classList.remove("selected"));
-              btn.classList.add("selected");
-              enableNightNext();
-            };
-            actionBox.appendChild(btn);
-          });
-        } else {
-          const note = document.createElement("p");
-          note.textContent = activeKiller
-            ? `حق القتل هذه الليلة بيد (${activeKiller.name}). يمكنك الاطلاع على الخيارات ثم الضغط على التالي.`
-            : "لا يوجد قاتل نشط حالياً.";
-          actionBox.appendChild(note);
-          enableNightNext();
-        }
-        return;
-      }
-
-      if (p.role === "detective") {
-        actionBox.innerHTML = `<p><strong>التحقيق الليلي:</strong> اختر لاعباً لمعرفة هل هو من أعضاء المافيا أم لا.</p>`;
-        actionBox.classList.remove("hidden");
-
-        const resultDiv = document.createElement("div");
-        actionBox.appendChild(resultDiv);
-
-        players.filter(target => target.alive && target.id !== p.id).forEach(target => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "secondary";
-          btn.textContent = `التحقيق مع ${target.name}`;
-          btn.onclick = () => {
-            playClickSound();
-            const isMafiaForDetective = (target.role === "mafia");
-            resultDiv.innerHTML = isMafiaForDetective
-              ? `<div class="warn-box"><strong>نتيجة التحقيق:</strong> (${target.name}) <strong>مافيا</strong>.</div>`
-              : `<div class="alert-box"><strong>نتيجة التحقيق:</strong> (${target.name}) <strong>ليس عضواً من أعضاء المافيا</strong>.</div>`;
-            [...actionBox.querySelectorAll("button")].forEach(b => b.disabled = true);
-            enableNightNext();
-          };
-          actionBox.appendChild(btn);
-        });
-        return;
-      }
-
-      if (p.role === "doctor") {
-        actionBox.innerHTML = `<p><strong>العلاج الليلي:</strong> اختر لاعباً تتوقع أن المافيا ستقتله هذه الليلة لعلاجه.</p>`;
-        actionBox.classList.remove("hidden");
-
-        const chosenDiv = document.createElement("div");
-        actionBox.appendChild(chosenDiv);
-
-        players.filter(target => target.alive).forEach(target => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "secondary";
-          btn.textContent = `علاج ${target.name}`;
-          btn.onclick = () => {
-            playClickSound();
-            nightData.doctorTargetId = target.id;
-            chosenDiv.innerHTML = `<div class="alert-box">اخترت علاج <strong>${target.name}</strong> هذه الليلة.</div>`;
-            [...actionBox.querySelectorAll("button")].forEach(b => b.disabled = true);
-            enableNightNext();
-          };
-          actionBox.appendChild(btn);
-        });
-        return;
-      }
-
-      if (p.role === "spy" && !p.spyJoinedMafia) {
-        actionBox.innerHTML = `<p><strong>مهمة الجاسوس:</strong> اختر لاعباً لتعرف هل هو مافيا أم لا.</p>`;
-        actionBox.classList.remove("hidden");
-
-        const spyResultDiv = document.createElement("div");
-        actionBox.appendChild(spyResultDiv);
-
-        players.filter(target => target.alive && target.id !== p.id).forEach(target => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "secondary";
-          btn.textContent = `فحص ${target.name}`;
-          btn.onclick = () => {
-            playClickSound();
-            nightData.spyTargetId = target.id;
-            if (target.role === "mafia") {
-              p.spyJoinedMafia = true;
-              spyResultDiv.innerHTML = `<div class="alert-box"><strong>أحسنت!</strong> (${target.name}) من المافيا، وقد انضممت للمافيا سرياً وسيعرفك أعضاء المافيا في دورهم الليلي.</div>`;
-            } else if (target.role === "soldier") {
-              target.soldierKnownBySpy = true;
-              target.pendingSpyAlertToSoldier = `تم التحقيق من قبل الجاسوس (${p.name}) في الليلة ${dayNumber}.`;
-              spyResultDiv.innerHTML = `<div class="warn-box"><strong>تنبيه:</strong> (${target.name}) هو الجندي وليس مافيا، وسيعرف الجندي أنك حققته.</div>`;
-            } else {
-              spyResultDiv.innerHTML = `<div class="alert-box"><strong>نتيجة الفحص:</strong> (${target.name}) ليس من المافيا.</div>`;
-            }
-            [...actionBox.querySelectorAll("button")].forEach(b => b.disabled = true);
-            enableNightNext();
-          };
-          actionBox.appendChild(btn);
-        });
-        return;
-      }
-
-      if (p.role === "soldier") {
-        let soldierHtml = `<p><strong>أنت الجندي.</strong></p>`;
-        if (p.pendingSpyAlertToSoldier) {
-          soldierHtml += `<div class="warn-box"><strong>إشعار مهم:</strong> ${p.pendingSpyAlertToSoldier}</div>`;
-          p.pendingSpyAlertToSoldier = null;
-        } else {
-          soldierHtml += `<div class="alert-box">لم يقم الجاسوس بالتحقيق معك حتى الآن.</div>`;
-        }
-        actionBox.innerHTML = soldierHtml;
-        actionBox.classList.remove("hidden");
-        enableNightNext();
-      }
-    };
-
-    function enableNightNext() {
-      const nextBtn = document.getElementById("nextNightPlayerBtn");
-      nextBtn.classList.remove("hidden");
-      nextBtn.disabled = false;
-      nextBtn.textContent =
-        nightIndex < players.length - 1 ? "التالي" : "الانتقال إلى الصباح";
-    }
-
-    document.getElementById("nextNightPlayerBtn").onclick = () => {
-      playClickSound();
-      clearInterval(citizenInterval);
-      nightIndex++;
-      if (nightIndex < players.length) {
-        prepareNightTurn();
-      } else {
-        resolveNightAndShowMorning();
-      }
-    };
-
-    function resolveNightAndShowMorning() {
-      applyPhaseBackground("day");
-      playPhaseMusic("day");
-      document.getElementById("morningBadge").textContent = `صباح اليوم ${dayNumber}`;
-      const reportsEl = document.getElementById("morningReports");
-      reportsEl.innerHTML = "";
-
-      const messages = [];
-
-      if (nightData.mafiaTargetId !== null) {
-        const target = players.find(p => p.id === nightData.mafiaTargetId);
-        const isHealedByDoctor = (nightData.doctorTargetId === target.id);
-
-        if (isHealedByDoctor) {
-          messages.push({
-            type: "alert",
-            text: "لم يمت أي لاعب هذه الليلة بسبب علاج الطبيب."
-          });
-        } else if (target.role === "soldier") {
-          target.soldierShotNight = dayNumber;
-          messages.push({
-            type: "alert",
-            text: "قاوم الجندي الرصاص هذه الليلة ولم يمت فوراً."
-          });
-        } else {
-          target.alive = false;
-          messages.push({
-            type: "warn",
-            text: `مات اللاعب (${target.name}) بسبب المافيا.`
-          });
-        }
-      } else {
-        messages.push({
-          type: "alert",
-          text: "لم يمت أي لاعب هذه الليلة."
-        });
-      }
-
-      messages.forEach(m => {
-        const div = document.createElement("div");
-        div.className = m.type === "warn" ? "warn-box" : "alert-box";
-        div.innerHTML = m.text;
-        reportsEl.appendChild(div);
+      state.players.forEach((p, idx) => {
+        p.role = pool[idx];
+        p.alive = true;
       });
 
-      showScreen("morning");
+      state.day = 1;
+      state.revealRoles = true;
+      document.getElementById("winBanner").style.display = "none";
+      addLog(`تم توزيع الأدوار عشوائياً على ${count} لاعبين.`);
+      renderAll();
     }
 
-    document.getElementById("toDiscussionBtn").onclick = () => {
-      playClickSound();
-      startDiscussionPhase();
-    };
+    function toggleRevealRoles() {
+      state.revealRoles = !state.revealRoles;
+      renderPlayers();
+    }
 
-    function startDiscussionPhase() {
-      applyPhaseBackground("day");
-      playPhaseMusic("day");
-      document.getElementById("dayBadge").textContent = `اليوم ${dayNumber} • وقت النقاش`;
-      document.getElementById("votingSection").classList.add("hidden");
-      document.getElementById("openVotingNowBtn").classList.remove("hidden");
-      remainingDiscussionSeconds = discussionMinutes * 60;
-      updateDiscussionTimerDisplay();
-      showScreen("discussion");
+    function switchPhase(phase, customSeconds) {
+      const meta = PHASE_META[phase];
+      if (!meta) return;
 
-      clearInterval(discussionInterval);
-      discussionInterval = setInterval(() => {
-        remainingDiscussionSeconds--;
-        updateDiscussionTimerDisplay();
-        if (remainingDiscussionSeconds <= 0) {
-          clearInterval(discussionInterval);
-          beginVotingProcess();
+      if (phase === "night" && state.phase !== null) {
+        state.day += 1;
+      }
+
+      state.phase = phase;
+      state.secondsLeft = typeof customSeconds === "number" ? customSeconds : meta.defaultSec;
+      state.timerRunning = true;
+      startTimerLoop();
+      playPhaseAudio(phase);
+      addLog(`بدأت ${meta.label} (اليوم ${state.day}).`);
+      renderAll();
+    }
+
+    function startTimerLoop() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!state.timerRunning) return;
+        if (state.secondsLeft > 0) {
+          state.secondsLeft -= 1;
+          renderTimer();
+        } else {
+          state.timerRunning = false;
+          clearInterval(timerInterval);
+          addLog("انتهى وقت المرحلة الحالية.");
+          renderTimer();
         }
       }, 1000);
     }
 
-    function updateDiscussionTimerDisplay() {
-      const m = String(Math.floor(remainingDiscussionSeconds / 60)).padStart(2, "0");
-      const s = String(remainingDiscussionSeconds % 60).padStart(2, "0");
-      document.getElementById("discussionTimer").textContent = `${m}:${s}`;
+    function toggleTimer() {
+      if (!state.phase) return;
+      state.timerRunning = !state.timerRunning;
+      if (state.timerRunning) startTimerLoop();
+      renderTimer();
     }
 
-    document.getElementById("openVotingNowBtn").onclick = () => {
-      playClickSound();
-      clearInterval(discussionInterval);
-      beginVotingProcess();
-    };
+    function castVote() {
+      const select = document.getElementById("voteTargetSelect");
+      const id = Number(select.value);
+      const target = state.players.find((p) => p.id === id && p.alive);
+      if (!target) return;
 
-    function beginVotingProcess() {
-      applyPhaseBackground("vote");
-      playPhaseMusic("vote");
-      document.getElementById("openVotingNowBtn").classList.add("hidden");
-      document.getElementById("votingSection").classList.remove("hidden");
-      votes = {};
-      voterIndex = 0;
-      prepareVoterTurn();
+      target.alive = false;
+      addLog(`تم إقصاء "${target.name}" بالتصويت.`);
+      checkWinner();
+      renderAll();
     }
 
-    function prepareVoterTurn() {
-      while (voterIndex < players.length && !players[voterIndex].alive) {
-        voterIndex++;
-      }
+    function checkWinner() {
+      const alive = state.players.filter((p) => p.alive);
+      const aliveMafia = alive.filter((p) => p.role === "mafia").length;
+      const aliveTown = alive.length - aliveMafia;
+      const banner = document.getElementById("winBanner");
 
-      if (voterIndex >= players.length) {
-        finishVotingAndShowResult();
+      if (!state.players.some((p) => p.role)) {
+        banner.style.display = "none";
         return;
       }
 
-      const voter = players[voterIndex];
-      document.getElementById("voterPrompt").textContent =
-        `دور (${voter.name}) للتصويت سراً — مرّر الهاتف إليه فقط ثم اضغط إظهار خيارات التصويت.`;
-      document.getElementById("revealVoteOptionsBtn").classList.remove("hidden");
-      const choicesEl = document.getElementById("voteChoices");
-      choicesEl.classList.add("hidden");
-      choicesEl.innerHTML = "";
+      if (aliveMafia === 0) {
+        banner.style.display = "block";
+        banner.style.borderColor = "#16a34a";
+        banner.textContent = "فاز فريق المدينة والمواطنين! تم القضاء على جميع أفراد المافيا.";
+        addLog("انتهت الجولة بفوز فريق المدينة.");
+      } else if (aliveMafia >= aliveTown) {
+        banner.style.display = "block";
+        banner.style.borderColor = "#dc2626";
+        banner.textContent = "فازت المافيا! سيطرت المافيا على الأغلبية.";
+        addLog("انتهت الجولة بفوز المافيا.");
+      } else {
+        banner.style.display = "none";
+      }
     }
 
-    document.getElementById("revealVoteOptionsBtn").onclick = () => {
-      playClickSound();
-      const voter = players[voterIndex];
-      document.getElementById("revealVoteOptionsBtn").classList.add("hidden");
-      const choicesEl = document.getElementById("voteChoices");
-      choicesEl.innerHTML = `<p class="center">اختر لاعباً للتصويت ضده أو اختر تخطي (سكيب):</p>`;
-
-      players.filter(p => p.alive).forEach(candidate => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "danger";
-        btn.textContent = `تصويت ضد: ${candidate.name}`;
-        btn.onclick = () => {
-          playClickSound();
-          votes[voter.id] = candidate.id;
-          voterIndex++;
-          prepareVoterTurn();
-        };
-        choicesEl.appendChild(btn);
+    function resetMatch() {
+      clearInterval(timerInterval);
+      state.timerRunning = false;
+      state.phase = null;
+      state.day = 1;
+      state.secondsLeft = 90;
+      state.players.forEach((p) => {
+        p.role = null;
+        p.alive = true;
       });
+      document.getElementById("winBanner").style.display = "none";
+      stopAllAudio();
+      addLog("تمت إعادة ضبط اللعبة لجولة جديدة.");
+      renderAll();
+    }
 
-      const skipBtn = document.createElement("button");
-      skipBtn.type = "button";
-      skipBtn.className = "secondary";
-      skipBtn.textContent = "تخطي التصويت (سكيب)";
-      skipBtn.onclick = () => {
-        playClickSound();
-        votes[voter.id] = "skip";
-        voterIndex++;
-        prepareVoterTurn();
-      };
-      choicesEl.appendChild(skipBtn);
+    function renderTimer() {
+      const mins = String(Math.floor(state.secondsLeft / 60)).padStart(2, "0");
+      const secs = String(state.secondsLeft % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+      document.getElementById("timerToggleBtn").textContent = state.timerRunning ? "إيقاف المؤقت" : "استئناف المؤقت";
+    }
 
-      choicesEl.classList.remove("hidden");
-    };
+    function renderPlayers() {
+      const list = document.getElementById("playersList");
+      const select = document.getElementById("voteTargetSelect");
+      list.innerHTML = "";
+      select.innerHTML = "";
 
-    function finishVotingAndShowResult() {
-      applyPhaseBackground("day");
-      playPhaseMusic("day");
-      let skipCount = 0;
-      const tally = {};
-
-      Object.values(votes).forEach(choice => {
-        if (choice === "skip") {
-          skipCount++;
-        } else {
-          tally[choice] = (tally[choice] || 0) + 1;
-        }
-      });
-
-      let maxPlayerVotes = 0;
-      let topCandidates = [];
-
-      Object.entries(tally).forEach(([idStr, count]) => {
-        const id = parseInt(idStr, 10);
-        if (count > maxPlayerVotes) {
-          maxPlayerVotes = count;
-          topCandidates = [id];
-        } else if (count === maxPlayerVotes && count > 0) {
-          topCandidates.push(id);
-        }
-      });
-
-      const resultBox = document.getElementById("voteResultBox");
-      let voteMessage = "";
-      let voteBoxClass = "alert-box";
-
-      if (maxPlayerVotes === 0 && skipCount === 0) {
-        voteMessage = "لم يتم تسجيل أي أصوات.";
-      } else if (skipCount > maxPlayerVotes) {
-        voteMessage = "تم تأجيل التصويت ولا يموت أحد.";
-      } else if (topCandidates.length > 1 || (topCandidates.length === 1 && skipCount === maxPlayerVotes)) {
-        voteMessage = "تم تعادل التصويت ولا يموت أحد.";
+      const alivePlayers = state.players.filter((p) => p.alive);
+      if (alivePlayers.length === 0) {
+        const opt = document.createElement("option");
+        opt.textContent = "لا يوجد لاعبون أحياء";
+        select.appendChild(opt);
       } else {
-        const eliminated = players.find(p => p.id === topCandidates[0]);
-        if (eliminated) {
-          eliminated.alive = false;
-          voteMessage = `تم قتل اللاعب (${eliminated.name}) بسبب التصويت.`;
-          voteBoxClass = "warn-box";
-        }
+        alivePlayers.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = p.name;
+          select.appendChild(opt);
+        });
       }
 
-      resultBox.innerHTML = `<div class="${voteBoxClass}"><strong>نتيجة التصويت:</strong> ${voteMessage}</div>`;
+      state.players.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = `player-card ${p.alive ? "" : "dead"}`;
 
-      const soldierEndDayBox = document.getElementById("soldierEndDayBox");
-      soldierEndDayBox.innerHTML = "";
+        const roleInfo = p.role ? ROLE_META[p.role] : null;
+        const roleText = !p.role
+          ? `<span class="badge">لم يُوزّع</span>`
+          : state.revealRoles
+            ? `<span class="badge ${roleInfo.cls}">${roleInfo.label}</span>`
+            : `<span class="badge">مخفي</span>`;
 
-      const delayedSoldier = players.find(
-        p => p.role === "soldier" && p.alive && p.soldierShotNight !== null && p.soldierShotNight < dayNumber
-      );
+        const statusBadge = p.alive ? "" : `<span class="badge dead">خارج اللعبة</span>`;
 
-      if (delayedSoldier) {
-        delayedSoldier.alive = false;
-        delayedSoldier.soldierDiedEndOfDay = true;
-        soldierEndDayBox.innerHTML = `
-          <div class="warn-box">
-            <strong>نهاية اليوم:</strong> لم يستطع اللاعب (${delayedSoldier.name}) الذي هو <strong>الجندي</strong> مقاومة الرصاص أكثر فمات.
+        card.innerHTML = `
+          <div>
+            <strong>${escapeHtml(p.name)}</strong>
+            ${roleText}
+            ${statusBadge}
+          </div>
+          <div class="mini-actions">
+            <button class="secondary" onclick="toggleAlive(${p.id})">${p.alive ? "إقصاء" : "إعادة"}</button>
+            <button class="danger" onclick="removePlayer(${p.id})">حذف</button>
           </div>
         `;
-      }
-
-      const gameOverBox = document.getElementById("gameOverBox");
-      gameOverBox.innerHTML = "";
-      const nextNightBtn = document.getElementById("nextNightBtn");
-      const restartBtn = document.getElementById("fullRestartBtn");
-
-      const aliveMafiaCount = getAliveMafia().length;
-      const aliveNonMafiaCount = players.filter(
-        p => p.alive && !(p.role === "mafia" || (p.role === "spy" && p.spyJoinedMafia))
-      ).length;
-
-      let gameEnded = false;
-      if (aliveMafiaCount === 0) {
-        gameEnded = true;
-        gameOverBox.innerHTML = `<div class="box"><h3>انتهت اللعبة!</h3><p class="center">فاز الأبرياء والمحققون والدكتور بعد القضاء على جميع أعضاء المافيا.</p></div>`;
-      } else if (aliveMafiaCount >= aliveNonMafiaCount) {
-        gameEnded = true;
-        gameOverBox.innerHTML = `<div class="box"><h3>انتهت اللعبة!</h3><p class="center">سيطرت المافيا وفازت بالجولة.</p></div>`;
-      }
-
-      if (gameEnded) {
-        nextNightBtn.classList.add("hidden");
-        restartBtn.classList.remove("hidden");
-      } else {
-        nextNightBtn.classList.remove("hidden");
-        restartBtn.classList.add("hidden");
-      }
-
-      showScreen("voteResult");
+        list.appendChild(card);
+      });
     }
 
-    document.getElementById("nextNightBtn").onclick = () => {
-      playClickSound();
-      dayNumber++;
-      startNight();
-    };
+    function renderLogs() {
+      const box = document.getElementById("logBox");
+      box.innerHTML = state.logs
+        .map((line) => `<div class="log-item">${escapeHtml(line)}</div>`)
+        .join("");
+    }
 
-    document.getElementById("fullRestartBtn").onclick = () => {
-      playClickSound();
-      clearInterval(citizenInterval);
-      clearInterval(discussionInterval);
-      applyPhaseBackground("day");
-      playPhaseMusic("day");
-      showScreen("count");
-    };
+    function renderAll() {
+      document.getElementById("dayCount").textContent = state.day;
+      document.getElementById("phaseTitle").textContent = state.phase ? PHASE_META[state.phase].label : "بانتظار البدء";
+      renderTimer();
+      renderPlayers();
+      renderLogs();
+    }
 
-    updateMusicUI();
-    applyPhaseBackground("day");
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
