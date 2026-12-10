@@ -263,21 +263,27 @@
 <body>
   <div class="card">
     <div class="top-bar">
-      <button type="button" id="quickMuteBtn" class="mini-btn">🔊 الصوت: <span id="quickVolLabel">80%</span></button>
+      <button type="button" id="quickMusicBtn" class="mini-btn">🎵 الموسيقى: <span id="quickMusicLabel">70%</span></button>
       <button type="button" id="openSettingsBtn" class="mini-btn">⚙️ الإعدادات</button>
     </div>
 
     <!-- شاشة الإعدادات -->
     <div id="settingsScreen" class="hidden">
       <div class="center"><span class="sub-pill">الإعدادات العامة</span></div>
-      <h2>إعدادات الصوت والخلفيات والألوان</h2>
+      <h2>إعدادات الموسيقى والأصوات والألوان</h2>
 
       <div class="box">
+        <h3>الموسيقى المستمرة وأصوات الضغط</h3>
         <div class="input-group">
-          <label for="volumeSlider">مستوى صوت اللعبة: <strong id="volumeValueText">80%</strong></label>
-          <input type="range" id="volumeSlider" min="0" max="100" step="5" value="80" />
+          <label for="musicSlider">مستوى موسيقى المراحل (ليل / صباح / تصويت): <strong id="musicValueText">70%</strong></label>
+          <input type="range" id="musicSlider" min="0" max="100" step="5" value="70" />
         </div>
-        <button type="button" id="muteToggleBtn" class="secondary">كتم الصوت</button>
+        <button type="button" id="musicMuteBtn" class="secondary">إيقاف / تشغيل الموسيقى</button>
+
+        <div class="toggle-row" style="margin-top: 12px;">
+          <span>أصوات الضغط (النقر على الأزرار)</span>
+          <button type="button" id="clickSoundToggle" class="toggle-btn success">شغال</button>
+        </div>
       </div>
 
       <div class="box">
@@ -438,13 +444,16 @@
   </div>
 
   <script>
-    // --- الصوت ومستوى الصوت ---
-    let soundMuted = false;
-    let volumeLevel = 0.8;
+    // --- الموسيقى المستمرة للمراحل + صوت الضغط المنفصل ---
+    let musicMuted = false;
+    let musicVolume = 0.7;
+    let clickSoundEnabled = true;
     let audioCtx = null;
+    let musicLoopTimer = null;
+    let currentMusicMode = "day"; // "night" | "day" | "vote"
+    let musicStep = 0;
 
-    function getAudioContext() {
-      if (soundMuted || volumeLevel <= 0) return null;
+    function ensureAudioCtx() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
       if (!audioCtx) {
@@ -456,11 +465,16 @@
       return audioCtx;
     }
 
-    function playTone(freq, duration, type = "sine", delay = 0, baseVol = 0.16) {
-      const ctx = getAudioContext();
+    function playNote(freq, duration, type, delay, amp, isMusic) {
+      const ctx = ensureAudioCtx();
       if (!ctx) return;
+      if (isMusic && (musicMuted || musicVolume <= 0)) return;
+      if (!isMusic && !clickSoundEnabled) return;
 
-      const finalVol = Math.max(0.0001, baseVol * volumeLevel);
+      const finalAmp = isMusic
+        ? Math.max(0.0001, amp * musicVolume)
+        : Math.max(0.0001, amp * Math.max(0.35, musicVolume || 0.7));
+
       const startTime = ctx.currentTime + delay;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -469,45 +483,81 @@
       osc.frequency.setValueAtTime(freq, startTime);
 
       gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.exponentialRampToValueAtTime(finalVol, startTime + 0.025);
+      gain.gain.exponentialRampToValueAtTime(finalAmp, startTime + 0.03);
       gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
 
       osc.start(startTime);
-      osc.stop(startTime + duration + 0.03);
+      osc.stop(startTime + duration + 0.04);
     }
 
-    const sfx = {
-      click() {
-        playTone(540, 0.06, "triangle", 0, 0.12);
+    function playClickSound() {
+      playNote(560, 0.055, "triangle", 0, 0.12, false);
+    }
+
+    // أنماط موسيقية ممتدة حسب المرحلة
+    const musicPatterns = {
+      night: {
+        intervalMs: 900,
+        notes: [
+          { f: 146.83, d: 0.85, t: "sine", a: 0.15 },
+          { f: 174.61, d: 0.85, t: "sine", a: 0.13 },
+          { f: 220.00, d: 0.85, t: "sine", a: 0.14 },
+          { f: 196.00, d: 0.85, t: "sine", a: 0.13 }
+        ]
       },
-      nightMelody() {
-        playTone(220, 0.45, "sine", 0, 0.18);
-        playTone(277.18, 0.45, "sine", 0.32, 0.16);
-        playTone(246.94, 0.65, "sine", 0.64, 0.17);
+      day: {
+        intervalMs: 650,
+        notes: [
+          { f: 261.63, d: 0.55, t: "triangle", a: 0.12 },
+          { f: 329.63, d: 0.55, t: "triangle", a: 0.12 },
+          { f: 392.00, d: 0.55, t: "triangle", a: 0.13 },
+          { f: 329.63, d: 0.55, t: "triangle", a: 0.12 }
+        ]
       },
-      dayMelody() {
-        playTone(392.0, 0.25, "triangle", 0, 0.16);
-        playTone(493.88, 0.25, "triangle", 0.2, 0.16);
-        playTone(587.33, 0.4, "triangle", 0.4, 0.17);
-      },
-      voteHype() {
-        playTone(330, 0.14, "sawtooth", 0, 0.13);
-        playTone(440, 0.14, "sawtooth", 0.13, 0.14);
-        playTone(554.37, 0.14, "sawtooth", 0.26, 0.15);
-        playTone(659.25, 0.28, "sawtooth", 0.39, 0.16);
+      vote: {
+        intervalMs: 420,
+        notes: [
+          { f: 220.00, d: 0.25, t: "sawtooth", a: 0.11 },
+          { f: 277.18, d: 0.25, t: "sawtooth", a: 0.12 },
+          { f: 329.63, d: 0.25, t: "sawtooth", a: 0.13 },
+          { f: 440.00, d: 0.35, t: "sawtooth", a: 0.14 }
+        ]
       }
     };
 
-    function updateVolumeUI() {
-      const pct = soundMuted ? 0 : Math.round(volumeLevel * 100);
-      document.getElementById("volumeValueText").textContent = `${pct}%`;
-      document.getElementById("quickVolLabel").textContent = soundMuted ? "مكتوم" : `${pct}%`;
-      document.getElementById("volumeSlider").value = pct;
-      const muteBtn = document.getElementById("muteToggleBtn");
-      muteBtn.textContent = soundMuted ? "🔊 تشغيل الصوت" : "🔇 كتم الصوت";
+    function startContinuousMusic(mode) {
+      currentMusicMode = mode;
+      musicStep = 0;
+      if (musicLoopTimer) {
+        clearInterval(musicLoopTimer);
+        musicLoopTimer = null;
+      }
+
+      const runBeat = () => {
+        const pat = musicPatterns[currentMusicMode] || musicPatterns.day;
+        const note = pat.notes[musicStep % pat.notes.length];
+        playNote(note.f, note.d, note.t, 0, note.a, true);
+        musicStep++;
+      };
+
+      runBeat();
+      const currentPat = musicPatterns[currentMusicMode] || musicPatterns.day;
+      musicLoopTimer = setInterval(runBeat, currentPat.intervalMs);
+    }
+
+    function updateMusicUI() {
+      const pct = musicMuted ? 0 : Math.round(musicVolume * 100);
+      document.getElementById("musicValueText").textContent = `${pct}%`;
+      document.getElementById("quickMusicLabel").textContent = musicMuted ? "مطفأة" : `${pct}%`;
+      document.getElementById("musicSlider").value = pct;
+      document.getElementById("musicMuteBtn").textContent = musicMuted ? "تشغيل الموسيقى" : "إيقاف الموسيقى";
+
+      const clickBtn = document.getElementById("clickSoundToggle");
+      clickBtn.textContent = clickSoundEnabled ? "شغال" : "مطفأ";
+      clickBtn.className = "toggle-btn " + (clickSoundEnabled ? "success" : "secondary");
     }
 
     // --- الألوان والخلفيات حسب المرحلة ---
@@ -579,7 +629,7 @@
         btn.className = "opt-btn " + (isSelected ? "selected" : "secondary");
         btn.innerHTML = `<span class="color-dot" style="background:${opt.hex}"></span><span>${opt.name}</span>`;
         btn.onclick = () => {
-          sfx.click();
+          playClickSound();
           bgConfig[phase] = opt.id;
           buildColorChoiceButtons(containerId, phase);
           if (currentPhase === phase) {
@@ -641,6 +691,7 @@
     }
 
     document.getElementById("openSettingsBtn").onclick = () => {
+      playClickSound();
       for (const key of Object.keys(screens)) {
         if (key !== "settings" && !screens[key].classList.contains("hidden")) {
           previousScreenKey = key;
@@ -651,34 +702,43 @@
     };
 
     document.getElementById("closeSettingsBtn").onclick = () => {
-      sfx.click();
+      playClickSound();
       applyPhaseBackground(currentPhase);
       showScreen(previousScreenKey);
     };
 
-    document.getElementById("volumeSlider").oninput = (e) => {
+    document.getElementById("musicSlider").oninput = (e) => {
       const val = parseInt(e.target.value, 10);
-      volumeLevel = val / 100;
-      if (val > 0) soundMuted = false;
-      updateVolumeUI();
+      musicVolume = val / 100;
+      if (val > 0) musicMuted = false;
+      updateMusicUI();
+      startContinuousMusic(currentMusicMode);
     };
 
-    document.getElementById("muteToggleBtn").onclick = () => {
-      soundMuted = !soundMuted;
-      if (!soundMuted && volumeLevel === 0) volumeLevel = 0.8;
-      updateVolumeUI();
-      if (!soundMuted) sfx.click();
+    document.getElementById("musicMuteBtn").onclick = () => {
+      playClickSound();
+      musicMuted = !musicMuted;
+      if (!musicMuted && musicVolume === 0) musicVolume = 0.7;
+      updateMusicUI();
+      startContinuousMusic(currentMusicMode);
     };
 
-    document.getElementById("quickMuteBtn").onclick = () => {
-      soundMuted = !soundMuted;
-      if (!soundMuted && volumeLevel === 0) volumeLevel = 0.8;
-      updateVolumeUI();
-      if (!soundMuted) sfx.click();
+    document.getElementById("quickMusicBtn").onclick = () => {
+      playClickSound();
+      musicMuted = !musicMuted;
+      if (!musicMuted && musicVolume === 0) musicVolume = 0.7;
+      updateMusicUI();
+      startContinuousMusic(currentMusicMode);
+    };
+
+    document.getElementById("clickSoundToggle").onclick = () => {
+      clickSoundEnabled = !clickSoundEnabled;
+      updateMusicUI();
+      if (clickSoundEnabled) playClickSound();
     };
 
     document.getElementById("bgEnabledToggle").onclick = (e) => {
-      sfx.click();
+      playClickSound();
       bgConfig.enabled = !bgConfig.enabled;
       e.target.textContent = bgConfig.enabled ? "مفعّل" : "مطفأ";
       e.target.className = "toggle-btn " + (bgConfig.enabled ? "success" : "secondary");
@@ -692,7 +752,7 @@
       btn.textContent = `${n} لاعبين`;
       btn.className = "count-btn" + (n === selectedCount ? " selected" : "");
       btn.onclick = () => {
-        sfx.click();
+        playClickSound();
         selectedCount = n;
         [...countButtonsEl.children].forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
@@ -703,7 +763,7 @@
 
     document.querySelectorAll("#mafiaCountButtons button").forEach(btn => {
       btn.onclick = () => {
-        sfx.click();
+        playClickSound();
         selectedMafiaCount = parseInt(btn.getAttribute("data-mafia"), 10);
         document.querySelectorAll("#mafiaCountButtons button").forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
@@ -714,7 +774,7 @@
     function setupRoleToggle(id, roleKey) {
       const btn = document.getElementById(id);
       btn.onclick = () => {
-        sfx.click();
+        playClickSound();
         roleToggles[roleKey] = !roleToggles[roleKey];
         btn.textContent = roleToggles[roleKey] ? "مفعّل" : "مطفأ";
         btn.className = "toggle-btn " + (roleToggles[roleKey] ? "success" : "secondary");
@@ -728,7 +788,7 @@
     setupRoleToggle("toggleSpy", "spy");
 
     document.getElementById("timerSelect").onchange = () => {
-      sfx.click();
+      playClickSound();
     };
 
     function validateSetup() {
@@ -743,6 +803,7 @@
     }
 
     document.getElementById("toNamesBtn").onclick = () => {
+      playClickSound();
       if (!validateSetup()) return;
       const val = parseInt(document.getElementById("timerSelect").value, 10);
       discussionMinutes = (val >= 3 && val <= 7) ? val : 5;
@@ -751,6 +812,7 @@
     };
 
     document.getElementById("backToCountBtn").onclick = () => {
+      playClickSound();
       showScreen("count");
     };
 
@@ -819,6 +881,7 @@
     }
 
     document.getElementById("startGameBtn").onclick = () => {
+      playClickSound();
       const rolesPool = assignRoles(selectedCount);
       players = [];
       for (let i = 0; i < selectedCount; i++) {
@@ -855,6 +918,7 @@
     }
 
     document.getElementById("showRoleBtn").onclick = () => {
+      playClickSound();
       const p = players[roleRevealIndex];
       document.getElementById("roleNameDisplay").textContent = getRoleArabicName(p.role);
       document.getElementById("roleDescDisplay").textContent = getRoleDescription(p.role);
@@ -878,6 +942,7 @@
     };
 
     document.getElementById("nextAfterRoleBtn").onclick = () => {
+      playClickSound();
       roleRevealIndex++;
       if (roleRevealIndex < players.length) {
         prepareRoleRevealTurn();
@@ -899,7 +964,7 @@
 
     function startNight() {
       applyPhaseBackground("night");
-      sfx.nightMelody();
+      startContinuousMusic("night");
       nightData = {
         mafiaTargetId: null,
         mafiaChosenById: null,
@@ -934,6 +999,7 @@
     }
 
     document.getElementById("useAbilityBtn").onclick = () => {
+      playClickSound();
       const p = players[nightIndex];
       document.getElementById("useAbilityBtn").classList.add("hidden");
       const actionBox = document.getElementById("nightActionBox");
@@ -993,6 +1059,7 @@
             btn.className = "danger" + (nightData.mafiaTargetId === target.id ? " selected" : "");
             btn.textContent = `قتل ${target.name}`;
             btn.onclick = () => {
+              playClickSound();
               nightData.mafiaTargetId = target.id;
               nightData.mafiaChosenById = p.id;
               [...actionBox.querySelectorAll("button")].forEach(b => b.classList.remove("selected"));
@@ -1025,6 +1092,7 @@
           btn.className = "secondary";
           btn.textContent = `التحقيق مع ${target.name}`;
           btn.onclick = () => {
+            playClickSound();
             const isMafiaForDetective = (target.role === "mafia");
             resultDiv.innerHTML = isMafiaForDetective
               ? `<div class="warn-box"><strong>نتيجة التحقيق:</strong> (${target.name}) <strong>مافيا</strong>.</div>`
@@ -1050,6 +1118,7 @@
           btn.className = "secondary";
           btn.textContent = `علاج ${target.name}`;
           btn.onclick = () => {
+            playClickSound();
             nightData.doctorTargetId = target.id;
             chosenDiv.innerHTML = `<div class="alert-box">اخترت علاج <strong>${target.name}</strong> هذه الليلة.</div>`;
             [...actionBox.querySelectorAll("button")].forEach(b => b.disabled = true);
@@ -1073,6 +1142,7 @@
           btn.className = "secondary";
           btn.textContent = `فحص ${target.name}`;
           btn.onclick = () => {
+            playClickSound();
             nightData.spyTargetId = target.id;
             if (target.role === "mafia") {
               p.spyJoinedMafia = true;
@@ -1115,6 +1185,7 @@
     }
 
     document.getElementById("nextNightPlayerBtn").onclick = () => {
+      playClickSound();
       clearInterval(citizenInterval);
       nightIndex++;
       if (nightIndex < players.length) {
@@ -1126,7 +1197,7 @@
 
     function resolveNightAndShowMorning() {
       applyPhaseBackground("day");
-      sfx.dayMelody();
+      startContinuousMusic("day");
       document.getElementById("morningBadge").textContent = `صباح اليوم ${dayNumber}`;
       const reportsEl = document.getElementById("morningReports");
       reportsEl.innerHTML = "";
@@ -1173,11 +1244,13 @@
     }
 
     document.getElementById("toDiscussionBtn").onclick = () => {
+      playClickSound();
       startDiscussionPhase();
     };
 
     function startDiscussionPhase() {
       applyPhaseBackground("day");
+      startContinuousMusic("day");
       document.getElementById("dayBadge").textContent = `اليوم ${dayNumber} • وقت النقاش`;
       document.getElementById("votingSection").classList.add("hidden");
       document.getElementById("openVotingNowBtn").classList.remove("hidden");
@@ -1203,13 +1276,14 @@
     }
 
     document.getElementById("openVotingNowBtn").onclick = () => {
+      playClickSound();
       clearInterval(discussionInterval);
       beginVotingProcess();
     };
 
     function beginVotingProcess() {
       applyPhaseBackground("vote");
-      sfx.voteHype();
+      startContinuousMusic("vote");
       document.getElementById("openVotingNowBtn").classList.add("hidden");
       document.getElementById("votingSection").classList.remove("hidden");
       votes = {};
@@ -1237,7 +1311,7 @@
     }
 
     document.getElementById("revealVoteOptionsBtn").onclick = () => {
-      sfx.click();
+      playClickSound();
       const voter = players[voterIndex];
       document.getElementById("revealVoteOptionsBtn").classList.add("hidden");
       const choicesEl = document.getElementById("voteChoices");
@@ -1249,7 +1323,7 @@
         btn.className = "danger";
         btn.textContent = `تصويت ضد: ${candidate.name}`;
         btn.onclick = () => {
-          sfx.click();
+          playClickSound();
           votes[voter.id] = candidate.id;
           voterIndex++;
           prepareVoterTurn();
@@ -1262,7 +1336,7 @@
       skipBtn.className = "secondary";
       skipBtn.textContent = "تخطي التصويت (سكيب)";
       skipBtn.onclick = () => {
-        sfx.click();
+        playClickSound();
         votes[voter.id] = "skip";
         voterIndex++;
         prepareVoterTurn();
@@ -1273,6 +1347,8 @@
     };
 
     function finishVotingAndShowResult() {
+      applyPhaseBackground("day");
+      startContinuousMusic("day");
       let skipCount = 0;
       const tally = {};
 
@@ -1366,18 +1442,21 @@
     }
 
     document.getElementById("nextNightBtn").onclick = () => {
+      playClickSound();
       dayNumber++;
       startNight();
     };
 
     document.getElementById("fullRestartBtn").onclick = () => {
+      playClickSound();
       clearInterval(citizenInterval);
       clearInterval(discussionInterval);
       applyPhaseBackground("day");
+      startContinuousMusic("day");
       showScreen("count");
     };
 
-    updateVolumeUI();
+    updateMusicUI();
     applyPhaseBackground("day");
   </script>
 </body>
