@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0a192f" />
   <title>لعبة المافيا والمهام</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="apple-touch-icon" href="icon.jpg" />
   <style>
     * {
       box-sizing: border-box;
@@ -272,7 +272,7 @@
       <button type="button" id="quickMusicBtn" class="mini-btn">🎵 الموسيقى: <span id="quickMusicLabel">80%</span></button>
       <button type="button" id="openSettingsBtn" class="mini-btn">⚙️ الإعدادات</button>
     </div>
-    <div class="music-status" id="musicModeStatus">الموسيقى الحالية: الصباح والنهار (اضغط أي زر لتشغيل الموسيقى)</div>
+    <div class="music-status" id="musicModeStatus">موسيقى المرحلة: الصباح والنهار</div>
 
     <!-- شاشة الإعدادات -->
     <div id="settingsScreen" class="hidden">
@@ -280,15 +280,15 @@
       <h2>إعدادات الموسيقى والأصوات والألوان</h2>
 
       <div class="box">
-        <h3>الموسيقى الناعمة وأصوات الضغط</h3>
+        <h3>الموسيقى الخاصة وأصوات الضغط</h3>
         <div class="input-group">
-          <label for="musicSlider">مستوى الموسيقى المستمرة: <strong id="musicValueText">80%</strong></label>
+          <label for="musicSlider">مستوى موسيقى المراحل (ليل / صباح / تصويت): <strong id="musicValueText">80%</strong></label>
           <input type="range" id="musicSlider" min="0" max="100" step="5" value="80" />
         </div>
         <button type="button" id="musicMuteBtn" class="secondary">إيقاف / تشغيل الموسيقى</button>
 
         <div class="toggle-row" style="margin-top: 12px;">
-          <span>أصوات الضغط الناعمة</span>
+          <span>أصوات الضغط (النقر على الأزرار)</span>
           <button type="button" id="clickSoundToggle" class="toggle-btn success">شغال</button>
         </div>
       </div>
@@ -451,170 +451,95 @@
   </div>
 
   <script>
-    // --- نظام موسيقى ناعمة ومريحة (بدون حدة أو أصوات مزعجة) ---
+    // --- نظام الموسيقى الخاصة لكل مرحلة + التحكم بالصوت والضغط ---
+    // تأكد من رفع الملفات بنفس الأسماء في المجلد الرئيسي للمستودع:
+    // night.mp3  -> موسيقى الليل (تتكرر تلقائياً طوال الليل)
+    // day.mp3    -> موسيقى الصباح والنهار (تتكرر تلقائياً طوال الصباح والنقاش)
+    // vote.mp3   -> موسيقى التصويت (تتكرر تلقائياً طوال التصويت)
+    // click.mp3  -> صوت ضغط ناعم (اختياري؛ إذا ما رفعته لن يسبب خطأ)
+
     let musicMuted = false;
     let musicVolume = 0.8;
     let clickSoundEnabled = true;
-    let audioCtx = null;
-    let musicLoopTimer = null;
-    let currentMusicMode = "day"; // "night" | "day" | "missions" | "vote"
-    let musicStep = 0;
-    let audioUnlocked = false;
+    let currentMusicMode = "day"; // "night" | "day" | "vote"
 
-    const modeLabels = {
-      night: "الليل والمافيا (هادئ وناعم)",
-      day: "الصباح والنهار (مريح وصافي)",
-      missions: "كشف الأدوار والمهام (حالم وخفيف)",
-      vote: "التصويت (مشدود وناعم)"
+    const phaseTracks = {
+      night: new Audio("night.mp3"),
+      day: new Audio("day.mp3"),
+      vote: new Audio("vote.mp3")
+    };
+
+    Object.values(phaseTracks).forEach(track => {
+      track.loop = true;
+      track.preload = "auto";
+      track.volume = musicVolume;
+      track.muted = musicMuted;
+      track.addEventListener("error", () => {});
+    });
+
+    const clickTrack = new Audio("click.mp3");
+    clickTrack.preload = "auto";
+    clickTrack.addEventListener("error", () => {});
+
+    const modeArabicNames = {
+      night: "الليل",
+      day: "الصباح والنهار",
+      vote: "التصويت"
     };
 
     function updateStatusLabel() {
       const el = document.getElementById("musicModeStatus");
-      const name = modeLabels[currentMusicMode] || "الصباح والنهار";
+      const label = modeArabicNames[currentMusicMode] || "الصباح والنهار";
       if (musicMuted || musicVolume <= 0) {
-        el.textContent = `الموسيقى الحالية: ${name} — متوقفة`;
-      } else if (!audioUnlocked) {
-        el.textContent = `الموسيقى الحالية: ${name} — اضغط أي زر للبدء`;
+        el.textContent = `موسيقى المرحلة: ${label} (مطفأة)`;
       } else {
-        el.textContent = `الموسيقى الحالية: ${name} — شغالة`;
+        el.textContent = `موسيقى المرحلة: ${label} (مستمرة)`;
       }
     }
 
-    function unlockAndGetAudioCtx() {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return null;
-      if (!audioCtx) {
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().then(() => {
-          audioUnlocked = true;
-          updateStatusLabel();
-        }).catch(() => {});
-      } else {
-        audioUnlocked = true;
-      }
+    function applyAudioSettings() {
+      const effectiveMuted = musicMuted || musicVolume <= 0;
+      Object.values(phaseTracks).forEach(track => {
+        track.volume = musicVolume;
+        track.muted = effectiveMuted;
+      });
+      clickTrack.volume = Math.max(0.2, Math.min(1, musicVolume || 0.8));
+      clickTrack.muted = !clickSoundEnabled;
       updateStatusLabel();
-      return audioCtx;
     }
 
-    // نغمة ناعمة مع تلاشي تدريجي (fade-in و fade-out) حتى تكون مريحة للأذن
-    function playSoftNote(freq, duration, delay, peakGain, isMusic, useSecondHarmonic = true) {
-      const ctx = unlockAndGetAudioCtx();
-      if (!ctx) return;
-      if (isMusic && (musicMuted || musicVolume <= 0)) return;
-      if (!isMusic && !clickSoundEnabled) return;
+    function playPhaseMusic(mode) {
+      currentMusicMode = mode;
+      applyAudioSettings();
 
-      const volScale = isMusic ? musicVolume : Math.max(0.3, musicVolume || 0.8);
-      const targetAmp = Math.max(0.0008, peakGain * volScale);
+      Object.entries(phaseTracks).forEach(([key, track]) => {
+        if (key !== mode) {
+          track.pause();
+          track.currentTime = 0;
+        }
+      });
 
-      const start = ctx.currentTime + delay;
-      const attack = Math.min(0.18, duration * 0.35);
-      const release = Math.min(0.35, duration * 0.55);
+      const targetTrack = phaseTracks[mode];
+      if (!targetTrack || musicMuted || musicVolume <= 0) return;
 
-      const osc1 = ctx.createOscillator();
-      const gain1 = ctx.createGain();
-      osc1.type = "sine";
-      osc1.frequency.setValueAtTime(freq, start);
-
-      gain1.gain.setValueAtTime(0.0001, start);
-      gain1.gain.linearRampToValueAtTime(targetAmp, start + attack);
-      gain1.gain.exponentialRampToValueAtTime(0.0001, start + duration + release);
-
-      osc1.connect(gain1);
-      gain1.connect(ctx.destination);
-      osc1.start(start);
-      osc1.stop(start + duration + release + 0.03);
-
-      if (useSecondHarmonic) {
-        const osc2 = ctx.createOscillator();
-        const gain2 = ctx.createGain();
-        osc2.type = "sine";
-        osc2.frequency.setValueAtTime(freq * 2, start);
-
-        gain2.gain.setValueAtTime(0.0001, start);
-        gain2.gain.linearRampToValueAtTime(targetAmp * 0.25, start + attack);
-        gain2.gain.exponentialRampToValueAtTime(0.0001, start + duration + release);
-
-        osc2.connect(gain2);
-        gain2.connect(ctx.destination);
-        osc2.start(start);
-        osc2.stop(start + duration + release + 0.03);
+      if (targetTrack.paused) {
+        targetTrack.play().catch(() => {});
       }
     }
 
     function playClickSound() {
-      playSoftNote(523.25, 0.08, 0, 0.06, false, false);
+      if (!clickSoundEnabled) return;
+      try {
+        clickTrack.currentTime = 0;
+        clickTrack.play().catch(() => {});
+      } catch (e) {}
     }
 
-    // ألحان ممتدة ناعمة ومريحة لكل مرحلة
-    const musicPatterns = {
-      night: {
-        intervalMs: 1150,
-        notes: [
-          { f: 174.61, d: 1.05, a: 0.16, h: true },
-          { f: 220.00, d: 1.05, a: 0.14, h: true },
-          { f: 196.00, d: 1.05, a: 0.15, h: true },
-          { f: 146.83, d: 1.15, a: 0.16, h: false }
-        ]
-      },
-      day: {
-        intervalMs: 780,
-        notes: [
-          { f: 261.63, d: 0.72, a: 0.13, h: true },
-          { f: 329.63, d: 0.72, a: 0.13, h: true },
-          { f: 392.00, d: 0.72, a: 0.14, h: true },
-          { f: 329.63, d: 0.72, a: 0.12, h: true }
-        ]
-      },
-      missions: {
-        intervalMs: 880,
-        notes: [
-          { f: 293.66, d: 0.80, a: 0.13, h: true },
-          { f: 349.23, d: 0.80, a: 0.12, h: true },
-          { f: 261.63, d: 0.80, a: 0.13, h: true },
-          { f: 329.63, d: 0.80, a: 0.12, h: false }
-        ]
-      },
-      vote: {
-        intervalMs: 560,
-        notes: [
-          { f: 196.00, d: 0.48, a: 0.14, h: true },
-          { f: 233.08, d: 0.48, a: 0.14, h: true },
-          { f: 261.63, d: 0.48, a: 0.15, h: true },
-          { f: 293.66, d: 0.52, a: 0.15, h: true }
-        ]
-      }
-    };
-
-    function startContinuousMusic(mode) {
-      currentMusicMode = mode;
-      musicStep = 0;
-      updateStatusLabel();
-
-      if (musicLoopTimer) {
-        clearInterval(musicLoopTimer);
-        musicLoopTimer = null;
-      }
-
-      if (musicMuted || musicVolume <= 0) return;
-
-      const runBeat = () => {
-        const pat = musicPatterns[currentMusicMode] || musicPatterns.day;
-        const note = pat.notes[musicStep % pat.notes.length];
-        playSoftNote(note.f, note.d, 0, note.a, true, note.h);
-        musicStep++;
-      };
-
-      runBeat();
-      const currentPat = musicPatterns[currentMusicMode] || musicPatterns.day;
-      musicLoopTimer = setInterval(runBeat, currentPat.intervalMs);
-    }
-
+    // عند أول لمسة/ضغطة على الصفحة، نحاول تشغيل موسيقى المرحلة الحالية إذا كانت متوقفة بسبب قيود المتصفح
     document.addEventListener("pointerdown", () => {
-      unlockAndGetAudioCtx();
-      if (!musicLoopTimer && !musicMuted && musicVolume > 0) {
-        startContinuousMusic(currentMusicMode);
+      const activeTrack = phaseTracks[currentMusicMode];
+      if (activeTrack && activeTrack.paused && !musicMuted && musicVolume > 0) {
+        activeTrack.play().catch(() => {});
       }
     }, { passive: true });
 
@@ -628,7 +553,7 @@
       const clickBtn = document.getElementById("clickSoundToggle");
       clickBtn.textContent = clickSoundEnabled ? "شغال" : "مطفأ";
       clickBtn.className = "toggle-btn " + (clickSoundEnabled ? "success" : "secondary");
-      updateStatusLabel();
+      applyAudioSettings();
     }
 
     // --- الألوان والخلفيات حسب المرحلة ---
@@ -783,7 +708,7 @@
       musicVolume = val / 100;
       if (val > 0) musicMuted = false;
       updateMusicUI();
-      startContinuousMusic(currentMusicMode);
+      playPhaseMusic(currentMusicMode);
     };
 
     document.getElementById("musicMuteBtn").onclick = () => {
@@ -792,10 +717,7 @@
       updateMusicUI();
       if (!musicMuted) {
         playClickSound();
-        startContinuousMusic(currentMusicMode);
-      } else if (musicLoopTimer) {
-        clearInterval(musicLoopTimer);
-        musicLoopTimer = null;
+        playPhaseMusic(currentMusicMode);
       }
     };
 
@@ -805,10 +727,7 @@
       updateMusicUI();
       if (!musicMuted) {
         playClickSound();
-        startContinuousMusic(currentMusicMode);
-      } else if (musicLoopTimer) {
-        clearInterval(musicLoopTimer);
-        musicLoopTimer = null;
+        playPhaseMusic(currentMusicMode);
       }
     };
 
@@ -983,7 +902,7 @@
 
       dayNumber = 1;
       roleRevealIndex = 0;
-      startContinuousMusic("missions");
+      playPhaseMusic("day");
       prepareRoleRevealTurn();
       showScreen("revealRoles");
     };
@@ -1046,7 +965,7 @@
 
     function startNight() {
       applyPhaseBackground("night");
-      startContinuousMusic("night");
+      playPhaseMusic("night");
       nightData = {
         mafiaTargetId: null,
         mafiaChosenById: null,
@@ -1082,7 +1001,6 @@
 
     document.getElementById("useAbilityBtn").onclick = () => {
       playClickSound();
-      startContinuousMusic("missions");
       const p = players[nightIndex];
       document.getElementById("useAbilityBtn").classList.add("hidden");
       const actionBox = document.getElementById("nightActionBox");
@@ -1272,7 +1190,6 @@
       clearInterval(citizenInterval);
       nightIndex++;
       if (nightIndex < players.length) {
-        startContinuousMusic("night");
         prepareNightTurn();
       } else {
         resolveNightAndShowMorning();
@@ -1281,7 +1198,7 @@
 
     function resolveNightAndShowMorning() {
       applyPhaseBackground("day");
-      startContinuousMusic("day");
+      playPhaseMusic("day");
       document.getElementById("morningBadge").textContent = `صباح اليوم ${dayNumber}`;
       const reportsEl = document.getElementById("morningReports");
       reportsEl.innerHTML = "";
@@ -1334,7 +1251,7 @@
 
     function startDiscussionPhase() {
       applyPhaseBackground("day");
-      startContinuousMusic("day");
+      playPhaseMusic("day");
       document.getElementById("dayBadge").textContent = `اليوم ${dayNumber} • وقت النقاش`;
       document.getElementById("votingSection").classList.add("hidden");
       document.getElementById("openVotingNowBtn").classList.remove("hidden");
@@ -1367,7 +1284,7 @@
 
     function beginVotingProcess() {
       applyPhaseBackground("vote");
-      startContinuousMusic("vote");
+      playPhaseMusic("vote");
       document.getElementById("openVotingNowBtn").classList.add("hidden");
       document.getElementById("votingSection").classList.remove("hidden");
       votes = {};
@@ -1432,7 +1349,7 @@
 
     function finishVotingAndShowResult() {
       applyPhaseBackground("day");
-      startContinuousMusic("day");
+      playPhaseMusic("day");
       let skipCount = 0;
       const tally = {};
 
@@ -1536,7 +1453,7 @@
       clearInterval(citizenInterval);
       clearInterval(discussionInterval);
       applyPhaseBackground("day");
-      startContinuousMusic("day");
+      playPhaseMusic("day");
       showScreen("count");
     };
 
