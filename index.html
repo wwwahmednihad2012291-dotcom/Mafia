@@ -19,23 +19,66 @@
     }
     body {
       min-height: 100vh;
-      background: #0b1120;
+      background-color: #0b1120;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
       color: #f8fafc;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 14px;
+      position: relative;
+      transition: background-color 0.4s ease;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 22, 0.68);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body.phase-night {
+      background-color: #060913;
+    }
+    body.phase-day {
+      background-color: #131c2e;
+    }
+    body.phase-vote {
+      background-color: #1f0b10;
     }
     .card {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 460px;
+      max-width: 470px;
       min-width: 0;
-      background: #111827;
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(8px);
       border: 1px solid #1f2937;
       border-radius: 18px;
       padding: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
       overflow: hidden;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
     }
     h1, h2, h3 {
       margin-top: 0;
@@ -66,7 +109,14 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin: 12px 0 18px;
+      margin: 10px 0 14px;
+      width: 100%;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 12px;
       width: 100%;
     }
     button {
@@ -109,20 +159,20 @@
       color: #052e16;
       border: 2px solid #86efac;
     }
-    .count-btn {
+    .count-btn, .opt-btn {
       margin-top: 0;
       padding: 10px 6px;
       font-size: 14px;
     }
     .input-group {
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       width: 100%;
     }
     .input-group label {
       display: block;
       font-size: 14px;
       color: #94a3b8;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
     input[type="text"], select {
       width: 100%;
@@ -134,8 +184,33 @@
       color: #f8fafc;
       font-size: 15px;
     }
-    .box {
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+    }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       background: #0b1120;
+      border: 1px solid #263349;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .toggle-row span {
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .toggle-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+    .box {
+      background: rgba(11, 17, 32, 0.9);
       border: 1px solid #263349;
       border-radius: 14px;
       padding: 14px;
@@ -144,7 +219,7 @@
       overflow-wrap: break-word;
     }
     .alert-box {
-      background: #172554;
+      background: rgba(23, 37, 84, 0.9);
       border: 1px solid #3b82f6;
       border-radius: 12px;
       padding: 12px;
@@ -153,7 +228,7 @@
       overflow-wrap: break-word;
     }
     .warn-box {
-      background: #2a1215;
+      background: rgba(42, 18, 21, 0.92);
       border: 1px solid #ef4444;
       border-radius: 12px;
       padding: 12px;
@@ -181,15 +256,97 @@
     }
   </style>
 </head>
-<body>
+<body class="phase-day">
   <div class="card">
-    <!-- 1. اختيار عدد اللاعبين وإعدادات المؤقت -->
+    <div class="top-bar">
+      <button type="button" id="quickMuteBtn" class="mini-btn">🔊 الصوت: <span id="quickVolLabel">80%</span></button>
+      <button type="button" id="openSettingsBtn" class="mini-btn">⚙️ الإعدادات</button>
+    </div>
+
+    <!-- شاشة الإعدادات -->
+    <div id="settingsScreen" class="hidden">
+      <div class="center"><span class="sub-pill">الإعدادات العامة</span></div>
+      <h2>إعدادات الصوت والخلفيات</h2>
+
+      <div class="box">
+        <div class="input-group">
+          <label for="volumeSlider">مستوى صوت اللعبة: <strong id="volumeValueText">80%</strong></label>
+          <input type="range" id="volumeSlider" min="0" max="100" step="5" value="80" />
+        </div>
+        <button type="button" id="muteToggleBtn" class="secondary">كتم / تشغيل الصوت بالكامل</button>
+      </div>
+
+      <div class="box">
+        <h3>صور الخلفيات (اختيار بين صورتين لكل مرحلة)</h3>
+        <div class="toggle-row">
+          <span>استخدام صور الخلفية</span>
+          <button type="button" id="bgEnabledToggle" class="toggle-btn success">مفعّل</button>
+        </div>
+
+        <div class="input-group">
+          <label>خلفية الليل</label>
+          <div class="grid-2">
+            <button type="button" class="opt-btn selected" data-bg-phase="night" data-bg-idx="1">ليل 1</button>
+            <button type="button" class="opt-btn secondary" data-bg-phase="night" data-bg-idx="2">ليل 2</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>خلفية الصباح</label>
+          <div class="grid-2">
+            <button type="button" class="opt-btn selected" data-bg-phase="day" data-bg-idx="1">صبح 1</button>
+            <button type="button" class="opt-btn secondary" data-bg-phase="day" data-bg-idx="2">صبح 2</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>خلفية التصويت</label>
+          <div class="grid-2">
+            <button type="button" class="opt-btn selected" data-bg-phase="vote" data-bg-idx="1">تصويت 1</button>
+            <button type="button" class="opt-btn secondary" data-bg-phase="vote" data-bg-idx="2">تصويت 2</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="closeSettingsBtn" class="success">حفظ والعودة</button>
+    </div>
+
+    <!-- 1. اختيار عدد اللاعبين والأدوار والوقت -->
     <div id="countScreen">
       <div class="center"><span class="sub-pill">إعدادات الجولة</span></div>
       <h1>لعبة المافيا</h1>
-      <p class="center">اختر عدد اللاعبين (من 4 إلى 12 لاعباً) ومدة وقت النقاش.</p>
+      <p class="center">اختر عدد اللاعبين (من 4 إلى 12 لاعباً)، الأدوار، ومدة وقت النقاش.</p>
 
       <div class="grid-counts" id="countButtons"></div>
+
+      <div class="input-group">
+        <label>عدد أعضاء المافيا (من 1 إلى 3)</label>
+        <div class="grid-counts" id="mafiaCountButtons" style="margin-bottom: 6px;">
+          <button type="button" class="count-btn" data-mafia="1">1 مافيا</button>
+          <button type="button" class="count-btn selected" data-mafia="2">2 مافيا</button>
+          <button type="button" class="count-btn" data-mafia="3">3 مافيا</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>الأدوار في الجولة</h3>
+        <div class="toggle-row">
+          <span>الشرطي (التحقيق)</span>
+          <button type="button" id="toggleDetective" class="toggle-btn success">مفعّل</button>
+        </div>
+        <div class="toggle-row">
+          <span>الدكتور (العلاج)</span>
+          <button type="button" id="toggleDoctor" class="toggle-btn success">مفعّل</button>
+        </div>
+        <div class="toggle-row">
+          <span>الجندي (مقاومة الرصاص)</span>
+          <button type="button" id="toggleSoldier" class="toggle-btn success">مفعّل</button>
+        </div>
+        <div class="toggle-row">
+          <span>الجاسوس (الانضمام للمافيا)</span>
+          <button type="button" id="toggleSpy" class="toggle-btn success">مفعّل</button>
+        </div>
+      </div>
 
       <div class="input-group">
         <label for="timerSelect">مدة وقت النقاش قبل التصويت (الافتراضي 5 دقائق)</label>
@@ -202,7 +359,9 @@
         </select>
       </div>
 
-      <button id="toNamesBtn">التالي: إدخال أسماء اللاعبين</button>
+      <div id="setupWarningBox" class="warn-box hidden"></div>
+
+      <button type="button" id="toNamesBtn">التالي: إدخال أسماء اللاعبين</button>
     </div>
 
     <!-- 2. إدخال أسماء اللاعبين بالترتيب -->
@@ -211,8 +370,8 @@
       <h2>اكتب أسماء اللاعبين</h2>
       <p class="center">سيكون هذا هو ترتيب الأدوار والليل والتصويت.</p>
       <div id="namesInputs"></div>
-      <button id="startGameBtn" class="success">دخول اللعبة وتوزيع الأدوار</button>
-      <button id="backToCountBtn" class="secondary">رجوع لعدد اللاعبين</button>
+      <button type="button" id="startGameBtn" class="success">دخول اللعبة وتوزيع الأدوار</button>
+      <button type="button" id="backToCountBtn" class="secondary">رجوع لإعدادات الجولة</button>
     </div>
 
     <!-- 3. مرحلة معرفة الوظائف بالترتيب -->
@@ -220,7 +379,7 @@
       <div class="center"><span class="sub-pill" id="roleStepBadge">معرفة الوظيفة</span></div>
       <h2 id="rolePlayerName"></h2>
       <p class="center" id="rolePassText"></p>
-      <button id="showRoleBtn">كشف</button>
+      <button type="button" id="showRoleBtn">كشف</button>
 
       <div id="roleDetailsBox" class="box hidden">
         <div class="role-title" id="roleNameDisplay"></div>
@@ -228,7 +387,7 @@
         <div id="roleExtraInfo"></div>
       </div>
 
-      <button id="nextAfterRoleBtn" class="secondary hidden">التالي</button>
+      <button type="button" id="nextAfterRoleBtn" class="secondary hidden">التالي</button>
     </div>
 
     <!-- 4. مرحلة الليل واستعمال القدرات بالترتيب -->
@@ -236,7 +395,7 @@
       <div class="center"><span class="sub-pill" id="nightBadge">الليل</span></div>
       <h2 id="nightPlayerName"></h2>
       <p class="center" id="nightPassText"></p>
-      <button id="useAbilityBtn">استعمال القدرة</button>
+      <button type="button" id="useAbilityBtn">استعمال القدرة</button>
 
       <div id="nightActionBox" class="box hidden"></div>
 
@@ -245,7 +404,7 @@
         <div class="timer" id="citizenCountdown">3</div>
       </div>
 
-      <button id="nextNightPlayerBtn" class="secondary hidden">التالي</button>
+      <button type="button" id="nextNightPlayerBtn" class="secondary hidden">التالي</button>
     </div>
 
     <!-- 5. شاشة الصباح وتقارير الليل -->
@@ -253,7 +412,7 @@
       <div class="center"><span class="sub-pill" id="morningBadge">الصباح</span></div>
       <h2>تقرير الصباح</h2>
       <div id="morningReports"></div>
-      <button id="toDiscussionBtn">بدء وقت النقاش</button>
+      <button type="button" id="toDiscussionBtn">بدء وقت النقاش</button>
     </div>
 
     <!-- 6. شاشة النقاش والتصويت -->
@@ -261,12 +420,12 @@
       <div class="center"><span class="sub-pill" id="dayBadge">النهار والنقاش</span></div>
       <h2>وقت النقاش</h2>
       <div class="timer" id="discussionTimer">05:00</div>
-      <button id="openVotingNowBtn" class="secondary">الانتقال إلى التصويت الآن</button>
+      <button type="button" id="openVotingNowBtn" class="secondary">الانتقال إلى التصويت الآن</button>
 
       <div id="votingSection" class="box hidden">
         <h3>التصويت السري (بالترتيب)</h3>
         <p class="center" id="voterPrompt"></p>
-        <button id="revealVoteOptionsBtn">إظهار خيارات التصويت</button>
+        <button type="button" id="revealVoteOptionsBtn">إظهار خيارات التصويت</button>
         <div id="voteChoices" class="hidden"></div>
       </div>
     </div>
@@ -278,13 +437,139 @@
       <div id="voteResultBox" class="box"></div>
       <div id="soldierEndDayBox"></div>
       <div id="gameOverBox"></div>
-      <button id="nextNightBtn" class="success">بدء الليلة التالية</button>
-      <button id="fullRestartBtn" class="danger hidden">لعبة جديدة من البداية</button>
+      <button type="button" id="nextNightBtn" class="success">بدء الليلة التالية</button>
+      <button type="button" id="fullRestartBtn" class="danger hidden">لعبة جديدة من البداية</button>
     </div>
   </div>
 
   <script>
+    // --- الصوت ومستوى الصوت ---
+    let soundMuted = false;
+    let volumeLevel = 0.8; // 0.0 إلى 1.0
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (soundMuted || volumeLevel <= 0) return null;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", delay = 0, baseVol = 0.16) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const finalVol = Math.max(0.0001, baseVol * volumeLevel);
+      const startTime = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(finalVol, startTime + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.03);
+    }
+
+    const sfx = {
+      click() {
+        playTone(540, 0.06, "triangle", 0, 0.12);
+      },
+      nightMelody() {
+        // نغمة هادئة وغامضة لليل والمافيا
+        playTone(220, 0.45, "sine", 0, 0.18);
+        playTone(277.18, 0.45, "sine", 0.32, 0.16);
+        playTone(246.94, 0.65, "sine", 0.64, 0.17);
+      },
+      dayMelody() {
+        // نغمة هادئة ومشرقة للصباح والنهار
+        playTone(392.0, 0.25, "triangle", 0, 0.16);
+        playTone(493.88, 0.25, "triangle", 0.2, 0.16);
+        playTone(587.33, 0.4, "triangle", 0.4, 0.17);
+      },
+      voteHype() {
+        // نغمة حماسية للتصويت
+        playTone(330, 0.14, "sawtooth", 0, 0.13);
+        playTone(440, 0.14, "sawtooth", 0.13, 0.14);
+        playTone(554.37, 0.14, "sawtooth", 0.26, 0.15);
+        playTone(659.25, 0.28, "sawtooth", 0.39, 0.16);
+      }
+    };
+
+    function updateVolumeUI() {
+      const pct = soundMuted ? 0 : Math.round(volumeLevel * 100);
+      document.getElementById("volumeValueText").textContent = `${pct}%`;
+      document.getElementById("quickVolLabel").textContent = soundMuted ? "مكتوم" : `${pct}%`;
+      document.getElementById("volumeSlider").value = pct;
+      const muteBtn = document.getElementById("muteToggleBtn");
+      muteBtn.textContent = soundMuted ? "🔊 تشغيل الصوت" : "🔇 كتم الصوت";
+    }
+
+    // --- الخلفيات حسب المرحلة ---
+    const bgConfig = {
+      enabled: true,
+      night: 1,
+      day: 1,
+      vote: 1
+    };
+
+    let currentPhase = "day";
+
+    function applyPhaseBackground(phase) {
+      currentPhase = phase;
+      document.body.classList.remove("phase-night", "phase-day", "phase-vote");
+      document.body.classList.add(`phase-${phase}`);
+
+      if (!bgConfig.enabled) {
+        document.body.style.backgroundImage = "none";
+        return;
+      }
+
+      const idx = bgConfig[phase] || 1;
+      const fileMap = {
+        night: `bg-night-${idx}.jpg`,
+        day: `bg-day-${idx}.jpg`,
+        vote: `bg-vote-${idx}.jpg`
+      };
+      const chosenFile = fileMap[phase];
+
+      // تجربة تحميل الصورة بهدوء وإذا لم تكن مرفوعة تبقى الخلفية اللونية بدون أخطاء
+      const img = new Image();
+      img.onload = () => {
+        if (currentPhase === phase && bgConfig.enabled) {
+          document.body.style.backgroundImage = `url('${chosenFile}')`;
+        }
+      };
+      img.onerror = () => {
+        if (currentPhase === phase) {
+          document.body.style.backgroundImage = "none";
+        }
+      };
+      img.src = chosenFile;
+    }
+
+    // --- إعدادات الأدوار واللاعبين ---
     let selectedCount = 6;
+    let selectedMafiaCount = 2;
+    let roleToggles = {
+      detective: true,
+      doctor: true,
+      soldier: true,
+      spy: true
+    };
     let discussionMinutes = 5;
     let players = [];
     let dayNumber = 1;
@@ -301,12 +586,13 @@
     };
 
     let votes = {};
-
     let citizenInterval = null;
     let discussionInterval = null;
     let remainingDiscussionSeconds = 300;
+    let previousScreenKey = "count";
 
     const screens = {
+      settings: document.getElementById("settingsScreen"),
       count: document.getElementById("countScreen"),
       names: document.getElementById("namesScreen"),
       revealRoles: document.getElementById("revealRolesScreen"),
@@ -321,20 +607,132 @@
       screens[key].classList.remove("hidden");
     }
 
+    // أزرار الإعدادات
+    document.getElementById("openSettingsBtn").onclick = () => {
+      for (const key of Object.keys(screens)) {
+        if (key !== "settings" && !screens[key].classList.contains("hidden")) {
+          previousScreenKey = key;
+          break;
+        }
+      }
+      showScreen("settings");
+    };
+
+    document.getElementById("closeSettingsBtn").onclick = () => {
+      sfx.click();
+      applyPhaseBackground(currentPhase);
+      showScreen(previousScreenKey);
+    };
+
+    document.getElementById("volumeSlider").oninput = (e) => {
+      const val = parseInt(e.target.value, 10);
+      volumeLevel = val / 100;
+      if (val > 0) soundMuted = false;
+      updateVolumeUI();
+    };
+
+    document.getElementById("muteToggleBtn").onclick = () => {
+      soundMuted = !soundMuted;
+      if (!soundMuted && volumeLevel === 0) volumeLevel = 0.8;
+      updateVolumeUI();
+      if (!soundMuted) sfx.click();
+    };
+
+    document.getElementById("quickMuteBtn").onclick = () => {
+      soundMuted = !soundMuted;
+      if (!soundMuted && volumeLevel === 0) volumeLevel = 0.8;
+      updateVolumeUI();
+      if (!soundMuted) sfx.click();
+    };
+
+    document.getElementById("bgEnabledToggle").onclick = (e) => {
+      sfx.click();
+      bgConfig.enabled = !bgConfig.enabled;
+      e.target.textContent = bgConfig.enabled ? "مفعّل" : "مطفأ";
+      e.target.className = "toggle-btn " + (bgConfig.enabled ? "success" : "secondary");
+      applyPhaseBackground(currentPhase);
+    };
+
+    document.querySelectorAll("[data-bg-phase]").forEach(btn => {
+      btn.onclick = () => {
+        sfx.click();
+        const phase = btn.getAttribute("data-bg-phase");
+        const idx = parseInt(btn.getAttribute("data-bg-idx"), 10);
+        bgConfig[phase] = idx;
+        document.querySelectorAll(`[data-bg-phase="${phase}"]`).forEach(b => {
+          b.classList.remove("selected");
+          b.classList.add("secondary");
+        });
+        btn.classList.remove("secondary");
+        btn.classList.add("selected");
+        if (currentPhase === phase) {
+          applyPhaseBackground(phase);
+        }
+      };
+    });
+
+    // أزرار عدد اللاعبين
     const countButtonsEl = document.getElementById("countButtons");
     for (let n = 4; n <= 12; n++) {
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.textContent = `${n} لاعبين`;
       btn.className = "count-btn" + (n === selectedCount ? " selected" : "");
       btn.onclick = () => {
+        sfx.click();
         selectedCount = n;
         [...countButtonsEl.children].forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
+        validateSetup();
       };
       countButtonsEl.appendChild(btn);
     }
 
+    // أزرار عدد المافيا (1 إلى 3)
+    document.querySelectorAll("#mafiaCountButtons button").forEach(btn => {
+      btn.onclick = () => {
+        sfx.click();
+        selectedMafiaCount = parseInt(btn.getAttribute("data-mafia"), 10);
+        document.querySelectorAll("#mafiaCountButtons button").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        validateSetup();
+      };
+    });
+
+    // أزرار تفعيل وإطفاء الأدوار
+    function setupRoleToggle(id, roleKey) {
+      const btn = document.getElementById(id);
+      btn.onclick = () => {
+        sfx.click();
+        roleToggles[roleKey] = !roleToggles[roleKey];
+        btn.textContent = roleToggles[roleKey] ? "مفعّل" : "مطفأ";
+        btn.className = "toggle-btn " + (roleToggles[roleKey] ? "success" : "secondary");
+        validateSetup();
+      };
+    }
+
+    setupRoleToggle("toggleDetective", "detective");
+    setupRoleToggle("toggleDoctor", "doctor");
+    setupRoleToggle("toggleSoldier", "soldier");
+    setupRoleToggle("toggleSpy", "spy");
+
+    document.getElementById("timerSelect").onchange = () => {
+      sfx.click();
+    };
+
+    function validateSetup() {
+      const warnEl = document.getElementById("setupWarningBox");
+      if (selectedMafiaCount >= selectedCount) {
+        warnEl.innerHTML = "عدد المافيا لازم يكون أقل من عدد اللاعبين حتى تبقى الجولة قابلة للعب.";
+        warnEl.classList.remove("hidden");
+        return false;
+      }
+      warnEl.classList.add("hidden");
+      return true;
+    }
+
     document.getElementById("toNamesBtn").onclick = () => {
+      if (!validateSetup()) return;
       const val = parseInt(document.getElementById("timerSelect").value, 10);
       discussionMinutes = (val >= 3 && val <= 7) ? val : 5;
       buildNameInputs(selectedCount);
@@ -369,25 +767,18 @@
     }
 
     function assignRoles(count) {
-      let mafiaCount = 1;
-      if (count >= 6 && count <= 9) mafiaCount = 2;
-      else if (count >= 10) mafiaCount = 3;
-
-      const detectiveCount = 1;
-      const doctorCount = 1;
-      const spyCount = count >= 8 ? 1 : 0;
-      const soldierCount = count >= 6 ? 1 : 0;
-
-      const assignedSum = mafiaCount + detectiveCount + doctorCount + spyCount + soldierCount;
-      const citizenCount = Math.max(0, count - assignedSum);
-
       const pool = [];
-      for (let i = 0; i < mafiaCount; i++) pool.push("mafia");
-      for (let i = 0; i < detectiveCount; i++) pool.push("detective");
-      for (let i = 0; i < doctorCount; i++) pool.push("doctor");
-      for (let i = 0; i < spyCount; i++) pool.push("spy");
-      for (let i = 0; i < soldierCount; i++) pool.push("soldier");
-      for (let i = 0; i < citizenCount; i++) pool.push("citizen");
+      const mafiaToAdd = Math.min(selectedMafiaCount, count - 1);
+      for (let i = 0; i < mafiaToAdd; i++) pool.push("mafia");
+
+      if (roleToggles.detective && pool.length < count) pool.push("detective");
+      if (roleToggles.doctor && pool.length < count) pool.push("doctor");
+      if (roleToggles.soldier && pool.length < count) pool.push("soldier");
+      if (roleToggles.spy && pool.length < count) pool.push("spy");
+
+      while (pool.length < count) {
+        pool.push("citizen");
+      }
 
       return shuffle(pool);
     }
@@ -496,6 +887,8 @@
     }
 
     function startNight() {
+      applyPhaseBackground("night");
+      sfx.nightMelody();
       nightData = {
         mafiaTargetId: null,
         mafiaChosenById: null,
@@ -585,6 +978,7 @@
 
           players.filter(target => target.alive).forEach(target => {
             const btn = document.createElement("button");
+            btn.type = "button";
             btn.className = "danger" + (nightData.mafiaTargetId === target.id ? " selected" : "");
             btn.textContent = `قتل ${target.name}`;
             btn.onclick = () => {
@@ -616,6 +1010,7 @@
 
         players.filter(target => target.alive && target.id !== p.id).forEach(target => {
           const btn = document.createElement("button");
+          btn.type = "button";
           btn.className = "secondary";
           btn.textContent = `التحقيق مع ${target.name}`;
           btn.onclick = () => {
@@ -640,6 +1035,7 @@
 
         players.filter(target => target.alive).forEach(target => {
           const btn = document.createElement("button");
+          btn.type = "button";
           btn.className = "secondary";
           btn.textContent = `علاج ${target.name}`;
           btn.onclick = () => {
@@ -662,6 +1058,7 @@
 
         players.filter(target => target.alive && target.id !== p.id).forEach(target => {
           const btn = document.createElement("button");
+          btn.type = "button";
           btn.className = "secondary";
           btn.textContent = `فحص ${target.name}`;
           btn.onclick = () => {
@@ -717,6 +1114,8 @@
     };
 
     function resolveNightAndShowMorning() {
+      applyPhaseBackground("day");
+      sfx.dayMelody();
       document.getElementById("morningBadge").textContent = `صباح اليوم ${dayNumber}`;
       const reportsEl = document.getElementById("morningReports");
       reportsEl.innerHTML = "";
@@ -767,6 +1166,7 @@
     };
 
     function startDiscussionPhase() {
+      applyPhaseBackground("day");
       document.getElementById("dayBadge").textContent = `اليوم ${dayNumber} • وقت النقاش`;
       document.getElementById("votingSection").classList.add("hidden");
       document.getElementById("openVotingNowBtn").classList.remove("hidden");
@@ -797,6 +1197,8 @@
     };
 
     function beginVotingProcess() {
+      applyPhaseBackground("vote");
+      sfx.voteHype();
       document.getElementById("openVotingNowBtn").classList.add("hidden");
       document.getElementById("votingSection").classList.remove("hidden");
       votes = {};
@@ -824,6 +1226,7 @@
     }
 
     document.getElementById("revealVoteOptionsBtn").onclick = () => {
+      sfx.click();
       const voter = players[voterIndex];
       document.getElementById("revealVoteOptionsBtn").classList.add("hidden");
       const choicesEl = document.getElementById("voteChoices");
@@ -831,9 +1234,11 @@
 
       players.filter(p => p.alive).forEach(candidate => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "danger";
         btn.textContent = `تصويت ضد: ${candidate.name}`;
         btn.onclick = () => {
+          sfx.click();
           votes[voter.id] = candidate.id;
           voterIndex++;
           prepareVoterTurn();
@@ -842,9 +1247,11 @@
       });
 
       const skipBtn = document.createElement("button");
+      skipBtn.type = "button";
       skipBtn.className = "secondary";
       skipBtn.textContent = "تخطي التصويت (سكيب)";
       skipBtn.onclick = () => {
+        sfx.click();
         votes[voter.id] = "skip";
         voterIndex++;
         prepareVoterTurn();
@@ -955,8 +1362,12 @@
     document.getElementById("fullRestartBtn").onclick = () => {
       clearInterval(citizenInterval);
       clearInterval(discussionInterval);
+      applyPhaseBackground("day");
       showScreen("count");
     };
+
+    updateVolumeUI();
+    applyPhaseBackground("day");
   </script>
 </body>
 </html>
